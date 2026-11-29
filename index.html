@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercices RDM BTS SCBH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a BTS SCBH TD sheet, exact and calm, Eurocode 5 vocabulary
+   IDEA the exam subject: plan of the floor or roof with the loading strip, the mechanical model, data, then questions to answer
+   PICTURE plan view with joists/purlins and the hatched loading strip above the beam model with its loads and dimensions
+   COLOUR white, black, concrete planes, warm timber #c98a4b for the wood members, safety yellow for the score and the active question; night #1a1a19
+   TYPE Hanken Grotesk 500 titles + Hanken Grotesk text
+   LAYOUT title + score, theme/level bar, drawing + data left (sticky), questions right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#121211,#ecebe6);--con:light-dark(#d8d8d4,#3a3a36);--con2:light-dark(#efefec,#242422);--mut:light-dark(#5e5e59,#a6a59f);--line:light-dark(#c4c4bf,#47473f);--wood:light-dark(#c98a4b,#b9844f);--yel:#ffe600;--bad:light-dark(#b80018,#ff7a7a);--good:light-dark(#11663a,#6fdc9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-weight:500;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+h2{font-size:22px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;line-height:1.2}
+h3{font-size:17px;margin:0}
+.score{background:var(--yel);color:#121211;padding:10px 16px;display:flex;gap:22px;flex-wrap:wrap}
+.score b{display:block;font-size:26px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{font-size:13px}
+.bar{background:var(--con2);border-block:1px solid var(--line);padding-block:14px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gl{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;border-radius:2px}
+button:hover{background:var(--con)}
+button.pri{background:var(--ink);color:var(--bg)}
+button.pri:hover{opacity:.88}
+button.lnk{border-color:var(--line);min-height:38px;padding:0 12px;font-size:15px}
+button.ch{border-color:var(--line)}
+button.ch.no{border-color:var(--bad);color:var(--bad)}
+button.ch.yes{border-color:var(--good);color:var(--good);font-weight:700}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.main .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;align-items:start}
+@media(max-width:900px){.main .wrap{grid-template-columns:minmax(0,1fr)}}
+.sheet{position:sticky;top:12px}
+@media(max-width:900px){.sheet{position:static}}
+.fig{position:relative;height:380px;background:var(--con2);border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--con2);stroke-width:4px}
+.kind{font-size:14px;color:var(--mut);margin:0 0 2px}
+.data{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 22px}
+.data li{border-bottom:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:12px}
+.data li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.stmt{margin:12px 0 0}
+.proj{border-left:4px solid var(--wood);padding:6px 0 6px 12px;margin:4px 0 12px;font-size:15px}
+.proj b{font-weight:700}
+.comp{margin-top:14px}
+.comp caption{text-align:left;font-weight:700;padding-bottom:4px}
+.comp td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.q{border:1px solid var(--line);padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.q.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--yel)}
+.q.ok{border-color:var(--good)}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.qh small{color:var(--mut);font-size:14px;white-space:nowrap}
+.q p{margin:4px 0 10px}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans label{flex:1 1 160px;display:flex;align-items:center;border:1px solid var(--line);border-radius:2px;background:var(--bg)}
+.ans label:focus-within{outline:3px solid var(--yel);outline-offset:1px}
+.ans input{border:0;background:transparent;font-size:16px;min-height:44px;padding:6px 10px;width:100%;outline:none}
+.ans .u{padding:0 10px;color:var(--mut);white-space:nowrap}
+.fb{margin:8px 0 0;font-size:15px}
+.fb.good{color:var(--good);font-weight:700}
+.fb.bad{color:var(--bad);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hint,.sol{margin-top:10px;padding:10px 12px;background:var(--con2);font-size:15px}
+.sol div{margin:2px 0;overflow-wrap:anywhere}
+.done{border:2px solid var(--ink);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.done p{margin:0;font-weight:700}
+details{border-top:2px solid var(--ink);padding-top:12px}
+summary{cursor:pointer;font-weight:700;font-size:20px;min-height:44px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:8px 36px}
+.cols h4{margin:14px 0 4px;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx{margin:4px 0}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.fig{height:330px}.score{width:100%;justify-content:space-between}table{font-size:13px}th,td{padding:5px 3px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>RDM bois · BTS SCBH</h1>
+    <p>Solives, pannes et chevêtres en bois massif et lamellé-collé, vérifiés à l'Eurocode 5 : descente de charges, ELU en flexion et en cisaillement, flèches aux ELS. Un nouvel énoncé à chaque tirage.</p>
+  </div>
+  <div class="score" id="score"></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div><span class="gl">Thème</span><div class="seg" id="themes" role="group" aria-label="Thème"></div></div>
+  <div><span class="gl">Niveau</span><div class="seg" id="levels" role="group" aria-label="Niveau"></div></div>
+  <button class="pri" id="new">Nouvel exercice</button>
+</div></div>
+
+<div class="band main"><div class="wrap">
+  <div class="sheet">
+    <p class="kind" id="kind"></p>
+    <h2 id="title"></h2>
+    <div class="proj" id="proj"></div>
+    <div class="fig"><svg id="fig" aria-label="Plan et modèle mécanique"></svg></div>
+    <ul class="data" id="data"></ul>
+    <div id="comp"></div>
+    <p class="stmt" id="stmt"></p>
+  </div>
+  <div>
+    <div id="end"></div>
+    <div id="qs"></div>
+    <p class="note">Les réponses sont acceptées à 3 % près pour tolérer les arrondis intermédiaires. Vous pouvez écrire 12,5 ou 12.5. Donnez les valeurs positives, dans l'unité indiquée.</p>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<details id="form">
+  <summary>Formulaire Eurocode 5</summary>
+  <div class="cols">
+    <div>
+      <h4>Combinaisons d'actions</h4>
+      <p class="fx">ELU : p<sub>u</sub> = 1,35·G + 1,5·Q (ou 1,5·S pour la neige)</p>
+      <p class="fx">ELS caractéristique : G + Q</p>
+      <p class="fx">w<sub>net,fin</sub> = w<sub>inst,G</sub>·(1 + k<sub>def</sub>) + w<sub>inst,Q</sub>·(1 + ψ<sub>2</sub>·k<sub>def</sub>)</p>
+      <h4>Descente de charges</h4>
+      <p class="fx">Charge linéique = charge surfacique × entraxe. Poids propre = γ × b × h.</p>
+      <p class="fx">Couverture donnée par m² de rampant et entraxe en plan : g = G·e / cos α. Neige en projection horizontale : s = μ<sub>1</sub>·s<sub>k</sub>·e.</p>
+      <h4>Vérifications</h4>
+      <p class="fx">Flexion : σ<sub>m,d</sub> = M<sub>Ed</sub> / W ≤ f<sub>m,d</sub> = k<sub>mod</sub>·k<sub>h</sub>·f<sub>m,k</sub> / γ<sub>M</sub>, avec W = b·h²/6</p>
+      <p class="fx">Cisaillement : τ<sub>d</sub> = 1,5·V<sub>Ed</sub> / (k<sub>cr</sub>·b·h) ≤ f<sub>v,d</sub> = k<sub>mod</sub>·f<sub>v,k</sub> / γ<sub>M</sub>, avec k<sub>cr</sub> = 0,67</p>
+      <p class="fx">k<sub>h</sub> : bois massif, si h &lt; 150 mm, k<sub>h</sub> = min((150/h)<sup>0,2</sup> ; 1,3). Lamellé-collé, si h &lt; 600 mm, k<sub>h</sub> = min((600/h)<sup>0,1</sup> ; 1,1). Sinon k<sub>h</sub> = 1.</p>
+      <p class="fx">Flèche, poutre sur deux appuis : w = 5·p·L⁴ / (384·E<sub>0,mean</sub>·I), avec I = b·h³/12</p>
+      <p class="fx">Limites (annexe nationale, éléments courants, sans contreflèche) : w<sub>inst,Q</sub> ≤ L/300 et w<sub>net,fin</sub> ≤ L/200</p>
+    </div>
+    <div>
+      <h4>Matériaux</h4>
+      <div class="scroll"><table><thead><tr><th>Classe</th><th class="n">f<sub>m,k</sub></th><th class="n">f<sub>v,k</sub></th><th class="n">E<sub>0,mean</sub></th><th class="n">γ<sub>M</sub></th></tr></thead>
+      <tbody><tr><td>C24 massif</td><td class="n">24 MPa</td><td class="n">4,0 MPa</td><td class="n">11 000 MPa</td><td class="n">1,3</td></tr>
+      <tr><td>GL24h lamellé-collé</td><td class="n">24 MPa</td><td class="n">3,5 MPa</td><td class="n">11 500 MPa</td><td class="n">1,25</td></tr>
+      <tr><td>GL28h lamellé-collé</td><td class="n">28 MPa</td><td class="n">3,5 MPa</td><td class="n">12 600 MPa</td><td class="n">1,25</td></tr></tbody></table></div>
+      <h4>k<sub>mod</sub> (classes de service 1 et 2)</h4>
+      <div class="scroll"><table><thead><tr><th>Durée de la charge</th><th>Exemple</th><th class="n">k<sub>mod</sub></th></tr></thead>
+      <tbody><tr><td>Permanente</td><td>poids propre G</td><td class="n">0,6</td></tr>
+      <tr><td>Long terme</td><td>stockage</td><td class="n">0,7</td></tr>
+      <tr><td>Moyen terme</td><td>exploitation Q des planchers</td><td class="n">0,8</td></tr>
+      <tr><td>Court terme</td><td>neige (altitude ≤ 1 000 m)</td><td class="n">0,9</td></tr>
+      <tr><td>Instantanée</td><td>vent, accidentel</td><td class="n">1,1</td></tr></tbody></table></div>
+      <p class="fx">Pour une combinaison, on retient le k<sub>mod</sub> de l'action la plus courte.</p>
+      <h4>Neige (NF EN 1991-1-3/NA)</h4>
+      <p class="fx">s<sub>k,200</sub> : A1, A2 = 0,45 ; B1, B2 = 0,55 ; C1, C2 = 0,65 ; D = 0,90 kN/m². Entre 200 et 500 m : + (A/1000 − 0,20). Entre 500 et 1 000 m : + (1,5·A/1000 − 0,45).</p>
+      <p class="fx">Toiture à deux versants : μ<sub>1</sub> = 0,8 si α ≤ 30°, μ<sub>1</sub> = 0,8·(60 − α)/30 si 30° &lt; α &lt; 60°. s = μ<sub>1</sub>·s<sub>k</sub> en projection horizontale.</p>
+      <h4>Classes de service</h4>
+      <p class="fx">1 : local chauffé, fermé. 2 : abrité mais non chauffé (comble perdu, préau, hangar). 3 : exposé aux intempéries.</p>
+      <p class="fx">k<sub>def</sub> = 0,6 en classe de service 1, 0,8 en classe 2. ψ<sub>2</sub> = 0,3 pour l'habitation et les bureaux, ψ<sub>2</sub> = 0 pour la neige à une altitude ≤ 1 000 m.</p>
+    </div>
+  </div>
+  <p class="note">Valeurs issues de NF EN 338, NF EN 14080 et NF EN 1995-1-1 et de son annexe nationale. Vérifiez-les avec les documents fournis par votre enseignant ou dans le sujet d'examen, qui font foi.</p>
+</details>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const n=(v,d=2)=>v==null?'':(Math.abs(v)<1e-9?0:v).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sub=s=>String(s).replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/_([A-Za-z0-9]+)/g,'<sub>$1</sub>');
+const Q=(t,txt,unit,ans,hint,sol)=>({t:sub(t),txt:sub(txt),unit,ans,hint:sub(hint),sol:sol.map(sub)});
+const C=(t,txt,choice,ans,hint,sol)=>({t:sub(t),txt:sub(txt),choice,ans,hint:sub(hint),sol:sol.map(sub)});
+const MATS={C24:{n:'C24',fm:24,fv:4,E:11000,gM:1.3,lc:false},GL24h:{n:'GL24h',fm:24,fv:3.5,E:11500,gM:1.25,lc:true},GL28h:{n:'GL28h',fm:28,fv:3.5,E:12600,gM:1.25,lc:true}};
+const KCR=.67,GAM=5;
+const khf=(m,h)=>m.lc?(h<600?Math.min((600/h)**.1,1.1):1):(h<150?Math.min((150/h)**.2,1.3):1);
+const SK0={A1:.45,A2:.45,B1:.55,B2:.55,C1:.65,C2:.65,D:.9};
+const dsk=A=>A<=200?0:A<=500?A/1000-.2:1.5*A/1000-.45;
+const mu1=a=>a<=30?.8:a<60?.8*(60-a)/30:0;
+
+/* ---------- projets ---------- */
+const FLOORS=[
+ {nom:'Maison individuelle R+1 à ossature bois',lieu:'Rennes (35)',piece:'plancher de l’étage, chambre parentale',cat:'habitation (catégorie A)',Qk:1.5,wet:false},
+ {nom:'Extension bois d’une maison de ville',lieu:'Tours (37)',piece:'plancher de la mezzanine du séjour',cat:'habitation (catégorie A)',Qk:1.5,wet:false},
+ {nom:'Maison passive en bois',lieu:'Colmar (68)',piece:'plancher de l’étage, salle de bains',cat:'habitation (catégorie A)',Qk:1.5,wet:true},
+ {nom:'Gîte rural en rénovation',lieu:'Ussel (19)',piece:'plancher du 1er étage, chambres',cat:'habitation (catégorie A)',Qk:1.5,wet:false},
+ {nom:'Surélévation bois d’un immeuble',lieu:'Lyon (69)',piece:'plancher des bureaux du dernier niveau',cat:'bureaux (catégorie B)',Qk:2.5,wet:false},
+ {nom:'Bureaux d’une entreprise de charpente',lieu:'Angers (49)',piece:'plancher de la mezzanine de bureaux',cat:'bureaux (catégorie B)',Qk:2.5,wet:false}
+];
+function floorComp(p){
+  const L=[];
+  L.push(p.wet?['Carrelage grès cérame + colle',.30]:pick([['Parquet contrecollé 14 mm',.10],['Parquet massif chêne 22 mm',.16]]));
+  if(p.Qk>2||Math.random()<.4)L.push(['Chape sèche fibres-gypse 25 mm',.30]);
+  L.push(pick([['Panneau OSB3 22 mm',.14],['Panneau de particules CTBH 22 mm',.15]]));
+  L.push(['Laine de roche 100 mm entre solives',.04]);
+  L.push(pick([['Plafond plaque de plâtre BA13 sur fourrures',.12],['Plafond 2 × BA13 (acoustique)',.22]]));
+  return L;
+}
+const ROOFS=[
+ {nom:'Maison individuelle, comble aménagé',lieu:'Grenoble (38)',zone:'C2',alt:212,cs:1,ch:'comble aménagé chauffé',am:true,couv:'tc'},
+ {nom:'Chalet en ossature bois',lieu:'Gap (05)',zone:'C1',alt:735,cs:1,ch:'comble aménagé chauffé',am:true,couv:'ard'},
+ {nom:'Gîte de montagne',lieu:'Digne-les-Bains (04)',zone:'C1',alt:608,cs:1,ch:'comble aménagé chauffé',am:true,couv:'tc'},
+ {nom:'Grange rénovée en habitation',lieu:'Privas (07)',zone:'C2',alt:300,cs:1,ch:'comble aménagé chauffé',am:true,couv:'tb'},
+ {nom:'Maison contemporaine',lieu:'Bordeaux (33)',zone:'A2',alt:20,cs:1,ch:'comble aménagé chauffé',am:true,couv:'tb'},
+ {nom:'Atelier d’artisan, comble perdu',lieu:'Colmar (68)',zone:'C1',alt:190,cs:2,ch:'comble perdu non chauffé',am:false,couv:'tc'},
+ {nom:'Préau d’école',lieu:'Le Mans (72)',zone:'A1',alt:50,cs:2,ch:'préau ouvert, abrité de la pluie',am:false,couv:'tc'},
+ {nom:'Hangar agricole',lieu:'Vichy (03)',zone:'A2',alt:260,cs:2,ch:'hangar ouvert, abrité de la pluie',am:false,couv:'bac'}
+];
+function roofComp(p){
+  if(p.couv==='bac')return[['Bac acier nervuré 0,75 mm',.10]];
+  const L=[p.couv==='tc'?['Tuiles terre cuite mécaniques',.45]:p.couv==='tb'?['Tuiles béton',.50]:['Ardoises naturelles au crochet',.30],['Liteaux et contre-liteaux',.05],['Écran sous-toiture',.01],['Chevrons C24 à 60 cm',.11]];
+  if(p.am){L.push(['Laine de bois 200 mm entre chevrons',.10]);L.push(['Plafond plaque de plâtre BA13',.12])}
+  return L;
+}
+const sumC=c=>c.reduce((a,l)=>a+l[1],0);
+
+/* ---------- scenarios ---------- */
+function finish(sc){
+  const {m,b,h,L}=sc,Lm=L*1e3;
+  sc.ppv=GAM*b*h*1e-6;sc.g=sc.gBase+(sc.pp?sc.ppv:0);
+  sc.pu=1.35*sc.g+1.5*sc.v;sc.pser=sc.g+sc.v;
+  sc.M=sc.pu*L*L/8;sc.V=sc.pu*L/2;sc.W=b*h*h/6;sc.I=b*h**3/12;
+  sc.sig=sc.M*1e6/sc.W;sc.kh=khf(m,h);sc.fmd=sc.kmod*sc.kh*m.fm/m.gM;sc.r1=sc.sig/sc.fmd;
+  sc.tau=1.5*sc.V*1e3/(KCR*b*h);sc.fvd=sc.kmod*m.fv/m.gM;sc.r2=sc.tau/sc.fvd;
+  sc.wG=5*sc.g*Lm**4/(384*m.E*sc.I);sc.wV=5*sc.v*Lm**4/(384*m.E*sc.I);
+  sc.wfin=sc.wG*(1+sc.kdef)+sc.wV*(1+sc.psi2*sc.kdef);sc.l300=Lm/300;sc.l200=Lm/200;
+  sc.pass=sc.r1<=1&&sc.r2<=1&&sc.wV<=sc.l300&&sc.wfin<=sc.l200;
+  return sc;
+}
+const trial=(sc,b,h)=>finish({...sc,b,h});
+const SECS={C24:[[63,175],[63,200],[63,225],[75,200],[75,225],[75,250],[100,200],[100,225],[100,250]],LC:[[90,225],[90,270],[115,270],[115,315],[140,315],[140,360],[160,405],[160,450]]};
+const okDef=s=>s.r1>.4&&s.r1<1.15&&s.wfin/s.l200>.5&&s.wfin/s.l200<1.2;
+function solive(pp,ok=okDef){
+  let sc;for(let t=0;t<80;t++){
+    const P=pick(FLOORS),comp=floorComp(P),[b,h]=pick(SECS.C24);
+    sc={type:'solive',P,comp,m:MATS.C24,b,h,L:pick([3,3.25,3.5,3.75,4,4.25,4.5,4.75]),e:pick([.4,.5,.6]),G:sumC(comp),Qk:P.Qk,pp,kmod:.8,psi2:.3,cs:1,kdef:.6,vn:'q',VN:'Q'};
+    sc.gBase=sc.G*sc.e;sc.v=sc.Qk*sc.e;finish(sc);if(ok(sc))break}
+  return sc;
+}
+function panne(ok=okDef){
+  let sc;for(let t=0;t<120;t++){
+    const P=pick(ROOFS),comp=roofComp(P),mk=pick(['GL24h','GL24h','GL28h']),[b,h]=pick(SECS.LC);
+    const al=P.couv==='bac'?pick([10,12,15]):P.couv==='ard'?pick([35,40,45]):pick([25,30,35,40]);
+    sc={type:'panne',P,comp,m:MATS[mk],b,h,L:pick([4,4.5,5,5.5,6,6.5]),e:pick([1.5,1.75,2,2.25,2.5]),al,Gr:sumC(comp),pp:true,kmod:.9,psi2:0,cs:P.cs,kdef:P.cs===1?.6:.8,vn:'s',VN:'S'};
+    sc.sk0=SK0[P.zone];sc.dsk=dsk(P.alt);sc.sk=sc.sk0+sc.dsk;sc.mu=mu1(al);sc.S=sc.mu*sc.sk;
+    sc.cos=Math.cos(al*Math.PI/180);sc.gBase=sc.Gr*sc.e/sc.cos;sc.v=sc.S*sc.e;finish(sc);if(ok(sc))break}
+  return sc;
+}
+const isP=sc=>sc.type==='panne';
+const projTxt=sc=>isP(sc)
+  ?`<b>${sc.P.nom}</b> · ${sc.P.lieu}, région de neige ${sc.P.zone}, altitude ${sc.P.alt} m. Toiture à deux versants, ${sc.P.ch}. On étudie une panne intermédiaire posée d’aplomb entre deux fermes.`
+  :`<b>${sc.P.nom}</b> · ${sc.P.lieu}. Élément étudié : solive courante du ${sc.P.piece}, posée sur deux murs porteurs, usage ${sc.P.cat}. Local chauffé.`;
+
+/* ---------- question builders ---------- */
+const B={
+  Gsum:sc=>Q('Charge permanente surfacique G','Additionnez les couches du complexe '+(isP(sc)?'de toiture (hors panne)':'de plancher (hors solives)')+'.','kN/m²',isP(sc)?sc.Gr:sc.G,'Faites la somme des poids surfaciques du tableau de composition.',[`G = ${sc.comp.map(l=>n(l[1])).join(' + ')} = <b>${n(isP(sc)?sc.Gr:sc.G)} kN/m²</b>`]),
+  cs:sc=>C('Classe de service','Dans quelle classe de service se trouve la '+sc.type+' ?',['Classe 1','Classe 2','Classe 3'],sc.cs-1,'Classe 1 : local chauffé. Classe 2 : abrité mais non chauffé. Classe 3 : exposé à la pluie.',[`${isP(sc)?sc.P.ch:'local chauffé'} : <b>classe ${sc.cs}</b>, donc k_def = ${n(sc.kdef)}.`]),
+  sk:sc=>Q('Neige au sol s_k','Valeur caractéristique au sol, région '+sc.P.zone+', altitude '+sc.P.alt+' m.','kN/m²',sc.sk,sc.P.alt<=200?'En dessous de 200 m, s_k = s_{k,200} de la région.':sc.P.alt<=500?'Entre 200 et 500 m : s_k = s_{k,200} + (A/1000 − 0,20).':'Entre 500 et 1 000 m : s_k = s_{k,200} + (1,5 × A/1000 − 0,45).',[`s_{k,200} = ${n(sc.sk0)} kN/m² (région ${sc.P.zone})`,sc.P.alt<=200?`Altitude ≤ 200 m : pas de majoration.`:sc.P.alt<=500?`Δs = ${sc.P.alt}/1000 − 0,20 = ${n(sc.dsk,3)} kN/m²`:`Δs = 1,5 × ${sc.P.alt}/1000 − 0,45 = ${n(sc.dsk,3)} kN/m²`,`s_k = <b>${n(sc.sk,3)} kN/m²</b>`]),
+  mu:sc=>Q('Coefficient de forme μ_1','Toiture à deux versants de pente α = '+sc.al+'°.','',sc.mu,'μ_1 = 0,8 si α ≤ 30°, sinon μ_1 = 0,8 × (60 − α) / 30.',[sc.al<=30?`α = ${sc.al}° ≤ 30° : <b>μ_1 = 0,8</b>`:`μ_1 = 0,8 × (60 − ${sc.al}) / 30 = <b>${n(sc.mu,3)}</b>`]),
+  S:sc=>Q('Neige sur la toiture s','Charge de neige surfacique, en projection horizontale.','kN/m²',sc.S,'s = μ_1 × s_k.',[`s = ${n(sc.mu,3)} × ${n(sc.sk,3)} = <b>${n(sc.S,3)} kN/m²</b>`]),
+  pp:sc=>Q('Poids propre g_{pp}','Poids propre linéique de la '+sc.type+'.','kN/m',sc.ppv,'g_pp = γ × b × h, avec b et h en mètres.',[`g_pp = ${GAM} × ${n(sc.b/1e3,3)} × ${n(sc.h/1e3,3)} = <b>${n(sc.ppv,3)} kN/m</b>`]),
+  g:sc=>isP(sc)
+    ?Q('Charge permanente linéique g','Charge permanente reprise par la panne, poids propre compris.','kN/m',sc.g,'G est donnée par m² de rampant alors que l’entraxe est mesuré en plan : la longueur de rampant reprise vaut e / cos α. Ajoutez le poids propre.',[`Longueur de rampant reprise : e / cos α = ${n(sc.e)} / cos ${sc.al}° = ${n(sc.e/sc.cos,3)} m`,`g = G × e / cos α + g_pp = ${n(sc.Gr)} × ${n(sc.e/sc.cos,3)} + ${n(sc.ppv,3)} = <b>${n(sc.g,3)} kN/m</b>`])
+    :Q('Charge permanente linéique g','Charge permanente reprise par une solive'+(sc.pp?', poids propre compris':'')+'.','kN/m',sc.g,'Chaque solive reprend une bande de plancher de largeur égale à l’entraxe e.'+(sc.pp?' Ajoutez le poids propre de la solive.':''),[`g = G × e${sc.pp?' + g_pp':''} = ${n(sc.G)} × ${n(sc.e)}${sc.pp?' + '+n(sc.ppv,3):''} = <b>${n(sc.g,3)} kN/m</b>`]),
+  v:sc=>isP(sc)
+    ?Q('Neige linéique s_{lin}','Charge de neige reprise par la panne.','kN/m',sc.v,'La neige est en projection horizontale et l’entraxe est mesuré en plan : multipliez directement, sans cos α.',[`s_lin = s × e = ${n(sc.S,3)} × ${n(sc.e)} = <b>${n(sc.v,3)} kN/m</b>`])
+    :Q('Charge d’exploitation linéique q','Charge d’exploitation reprise par une solive.','kN/m',sc.v,'Q dépend de l’usage du local ; même largeur de bande que pour G.',[`Usage ${sc.P.cat} : Q = ${n(sc.Qk)} kN/m²`,`q = Q × e = ${n(sc.Qk)} × ${n(sc.e)} = <b>${n(sc.v,3)} kN/m</b>`]),
+  pu:sc=>Q('Charge ELU p_u','Combinaison fondamentale à l’état limite ultime.','kN/m',sc.pu,`p_u = 1,35 × g + 1,5 × ${isP(sc)?'s_lin':'q'}.`,[`p_u = 1,35 × ${n(sc.g,3)} + 1,5 × ${n(sc.v,3)} = <b>${n(sc.pu,3)} kN/m</b>`]),
+  pser:sc=>Q('Charge ELS p_{ser}','Combinaison caractéristique à l’état limite de service.','kN/m',sc.pser,'p_ser = g + q, sans coefficients.',[`p_ser = ${n(sc.g,3)} + ${n(sc.v,3)} = <b>${n(sc.pser,3)} kN/m</b>`]),
+  duree:sc=>C('Durée de la charge','Quelle classe de durée retient-on pour la combinaison 1,35 G + 1,5 '+sc.VN+' ?',['Permanente','Long terme','Moyen terme','Court terme'],isP(sc)?3:2,'On retient la durée de l’action variable, la plus courte de la combinaison.',[isP(sc)?'La neige à une altitude ≤ 1 000 m est une action de <b>court terme</b>.':'L’exploitation des planchers est une action de <b>moyen terme</b>.']),
+  kmod:sc=>Q('Coefficient k_{mod}','Classe de service '+sc.cs+', '+(isP(sc)?'charge de court terme':'charge de moyen terme')+'.','',sc.kmod,'Lisez le tableau des k_mod. Les classes 1 et 2 ont les mêmes valeurs.',[`k_mod = <b>${n(sc.kmod)}</b>`]),
+  R:sc=>Q('Réaction d’appui ELU R_{Ed}','Réaction de chaque appui, égale à l’effort tranchant maximal V_Ed.','kN',sc.V,'Poutre symétrique : chaque appui reprend la moitié de p_u × L.',[`R_Ed = V_Ed = p_u × L / 2 = ${n(sc.pu,3)} × ${n(sc.L)} / 2 = <b>${n(sc.V)} kN</b>`]),
+  M:sc=>Q('Moment fléchissant M_{Ed}','Moment maximal à mi-portée.','kN·m',sc.M,'M_Ed = p_u × L² / 8.',[`M_Ed = ${n(sc.pu,3)} × ${n(sc.L)}² / 8 = <b>${n(sc.M)} kN·m</b>`]),
+  W:sc=>Q('Module de flexion W','W = I / v de la section rectangulaire.','cm³',sc.W/1e3,'W = b × h² / 6, en mm³, puis 1 cm³ = 10³ mm³.',[`W = ${sc.b} × ${sc.h}² / 6 = ${n(sc.W,0)} mm³ = <b>${n(sc.W/1e3,1)} cm³</b>`]),
+  sig:sc=>Q('Contrainte de flexion σ_{m,d}','Contrainte normale maximale.','MPa',sc.sig,'σ = M_Ed / W, avec M en N·mm (× 10⁶) et W en mm³.',[`σ_{m,d} = ${n(sc.M*1e6,0)} / ${n(sc.W,0)} = <b>${n(sc.sig)} MPa</b>`]),
+  kh:sc=>Q('Coefficient de hauteur k_h','Effet de hauteur sur la résistance en flexion.','',sc.kh,sc.m.lc?'Lamellé-collé : si h < 600 mm, k_h = min((600/h)^0,1 ; 1,1).':'Bois massif : si h < 150 mm, k_h = min((150/h)^0,2 ; 1,3), sinon 1.',[sc.m.lc?`k_h = min((600 / ${sc.h})^0,1 ; 1,1) = min(${n((600/sc.h)**.1,3)} ; 1,1) = <b>${n(sc.kh,3)}</b>`:`h = ${sc.h} mm ≥ 150 mm, donc <b>k_h = 1</b>`]),
+  fmd:sc=>Q('Résistance de calcul f_{m,d}','Résistance en flexion de calcul.','MPa',sc.fmd,'f_{m,d} = k_mod × k_h × f_{m,k} / γ_M.',[`f_{m,d} = ${n(sc.kmod)} × ${n(sc.kh,3)} × ${sc.m.fm} / ${n(sc.m.gM)} = <b>${n(sc.fmd)} MPa</b>`]),
+  r1:sc=>Q('Taux de travail en flexion','Rapport σ_{m,d} / f_{m,d}.','',sc.r1,'Divisez la contrainte par la résistance de calcul. La section est vérifiée si le taux est ≤ 1.',[`σ_{m,d} / f_{m,d} = ${n(sc.sig)} / ${n(sc.fmd)} = <b>${n(sc.r1)}</b>`,sc.r1<=1?'≤ 1 : la flexion est vérifiée.':'> 1 : la flexion n’est pas vérifiée.']),
+  tau:sc=>Q('Contrainte de cisaillement τ_d','Au droit des appuis.','MPa',sc.tau,'τ_d = 1,5 × V_Ed / (k_cr × b × h), avec k_cr = 0,67 et V en N.',[`τ_d = 1,5 × ${n(sc.V*1e3,0)} / (0,67 × ${sc.b} × ${sc.h}) = <b>${n(sc.tau,3)} MPa</b>`]),
+  fvd:sc=>Q('Résistance de calcul f_{v,d}','Résistance au cisaillement de calcul.','MPa',sc.fvd,'f_{v,d} = k_mod × f_{v,k} / γ_M.',[`f_{v,d} = ${n(sc.kmod)} × ${n(sc.m.fv)} / ${n(sc.m.gM)} = <b>${n(sc.fvd,3)} MPa</b>`]),
+  r2:sc=>Q('Taux de travail en cisaillement','Rapport τ_d / f_{v,d}.','',sc.r2,'Le cisaillement est vérifié si le taux est ≤ 1.',[`τ_d / f_{v,d} = ${n(sc.tau,3)} / ${n(sc.fvd,3)} = <b>${n(sc.r2)}</b>`]),
+  okELU:sc=>{const ok=sc.r1<=1&&(sc.askV?sc.r2<=1:true);return C('Conclusion ELU','La '+sc.type+' est-elle vérifiée à l’ELU ?',['Oui','Non'],ok?0:1,'Tous les taux de travail doivent être ≤ 1.',[`Flexion : ${n(sc.r1)}${sc.askV?' ; cisaillement : '+n(sc.r2):''}`,ok?'<b>Oui</b>, la section résiste.':'<b>Non</b>, il faut une section plus haute ou une classe de bois supérieure.'])},
+  I:sc=>Q('Moment quadratique I','Par rapport à l’axe de flexion.','cm⁴',sc.I/1e4,'I = b × h³ / 12, puis 1 cm⁴ = 10⁴ mm⁴.',[`I = ${sc.b} × ${sc.h}³ / 12 = ${n(sc.I,0)} mm⁴ = <b>${n(sc.I/1e4,1)} cm⁴</b>`]),
+  wV:sc=>Q('Flèche instantanée w_{inst,'+sc.VN+'}','Due à la seule charge '+(isP(sc)?'de neige':'d’exploitation')+'.','mm',sc.wV,`w = 5 × p × L⁴ / (384 × E_{0,mean} × I), avec p en N/mm (= kN/m) et L en mm.`,[`w_{inst,${sc.VN}} = 5 × ${n(sc.v,3)} × ${n(sc.L*1e3,0)}⁴ / (384 × ${n(sc.m.E,0)} × ${n(sc.I,0)}) = <b>${n(sc.wV)} mm</b>`]),
+  wG:sc=>Q('Flèche instantanée w_{inst,G}','Due aux charges permanentes.','mm',sc.wG,'Même formule avec g.',[`w_{inst,G} = 5 × ${n(sc.g,3)} × ${n(sc.L*1e3,0)}⁴ / (384 × ${n(sc.m.E,0)} × ${n(sc.I,0)}) = <b>${n(sc.wG)} mm</b>`]),
+  l300:sc=>Q('Flèche limite L/300','Limite de w_{inst,'+sc.VN+'}.','mm',sc.l300,'Prenez L en mm.',[`L / 300 = ${n(sc.L*1e3,0)} / 300 = <b>${n(sc.l300)} mm</b>`,sc.wV<=sc.l300?`w_{inst,${sc.VN}} = ${n(sc.wV)} mm ≤ ${n(sc.l300)} mm : vérifié.`:`w_{inst,${sc.VN}} = ${n(sc.wV)} mm > ${n(sc.l300)} mm : non vérifié.`]),
+  wfin:sc=>Q('Flèche nette finale w_{net,fin}','Fluage compris, classe de service '+sc.cs+' (k_def = '+n(sc.kdef)+').','mm',sc.wfin,`w_{net,fin} = w_{inst,G} × (1 + k_def) + w_{inst,${sc.VN}} × (1 + ψ_2 × k_def), avec ψ_2 = ${n(sc.psi2)}.`,[`w_{net,fin} = ${n(sc.wG)} × ${n(1+sc.kdef)} + ${n(sc.wV)} × ${n(1+sc.psi2*sc.kdef,2)} = <b>${n(sc.wfin)} mm</b>`,`Limite L/200 = ${n(sc.l200)} mm.`]),
+  okELS:sc=>{const ok=sc.wfin<=sc.l200&&(!sc.ask300||sc.wV<=sc.l300);return C('Conclusion ELS','La '+sc.type+' respecte-t-elle w_{net,fin} ≤ L/200'+(sc.ask300?' et w_{inst,'+sc.VN+'} ≤ L/300':'')+' ?',['Oui','Non'],ok?0:1,'Comparez chaque flèche à sa limite.',[`w_{net,fin} = ${n(sc.wfin)} mm pour L/200 = ${n(sc.l200)} mm`+(sc.ask300?` ; w_{inst,${sc.VN}} = ${n(sc.wV)} mm pour L/300 = ${n(sc.l300)} mm`:''),ok?'<b>Oui</b>, la flèche est vérifiée.':'<b>Non</b>, il faut augmenter la hauteur de la section (la flèche varie comme 1/h³).'])},
+  best:sc=>{
+    const list=(isP(sc)?SECS.LC:SECS.C24).slice().sort((x,y)=>x[0]*x[1]-y[0]*y[1]),res=list.map(([b,h])=>trial(sc,b,h)),i=res.findIndex(r=>r.pass);
+    const opts=list.map(([b,h])=>b+' × '+h).concat(['Aucune de ces sections']),ans=i<0?opts.length-1:i;
+    return C('Choix de la section commerciale','Parmi ces sections '+sc.m.n+', classées de la plus légère à la plus lourde, laquelle est la plus économique qui respecte toutes les vérifications (flexion, cisaillement, L/300 et L/200) ?',opts,ans,'Refaites les vérifications pour les sections voisines de celle étudiée : la flèche est souvent le critère qui dimensionne. Pensez que le poids propre change avec la section.',[...res.map((r,j)=>`${list[j][0]} × ${list[j][1]} : flexion ${n(r.r1)}, cisaillement ${n(r.r2)}, w_{inst} ${n(r.wV,1)}/${n(r.l300,1)} mm, w_{net,fin} ${n(r.wfin,1)}/${n(r.l200,1)} mm ${r.pass?'✓':'✗'}`),i<0?'<b>Aucune</b> ne convient : réduisez l’entraxe ou passez au lamellé-collé.':`Section retenue : <b>${opts[ans]} mm</b>.`]);
+  }
+};
+
+/* ---------- data lines ---------- */
+function D(sc,keys){
+  const m=sc.m,L={
+    L:['Portée L (entre axes d’appuis)',n(sc.L)+' m'],
+    e:[isP(sc)?'Entraxe des pannes (en plan) e':'Entraxe des solives e',n(sc.e)+' m'],
+    sec:['Section b × h',`${sc.b} × ${sc.h} mm`],
+    mat:['Bois',m.n+(m.lc?' lamellé-collé':' massif')],
+    G:isP(sc)?['Couverture G (par m² de rampant)',n(sc.Gr)+' kN/m²']:['Charges permanentes G (hors solives)',n(sc.G)+' kN/m²'],
+    Q:['Exploitation Q, '+(sc.P.cat||''),n(sc.Qk)+' kN/m²'],
+    S:['Neige sur toiture s (projection horizontale)',n(sc.S,3)+' kN/m²'],
+    al:['Pente de toiture α',sc.al+'°'],
+    gam:['Poids volumique du bois γ',GAM+' kN/m³'],
+    cs:['Classe de service',String(sc.cs)],
+    g:['Charge permanente g',n(sc.g,3)+' kN/m'],v:[isP(sc)?'Charge de neige s_{lin}':'Charge d’exploitation q',n(sc.v,3)+' kN/m'],
+    pu:['Charge ELU p_u',n(sc.pu,3)+' kN/m'],MEd:['Moment M_{Ed}',n(sc.M)+' kN·m'],
+    kmod:['k_{mod}',n(sc.kmod)],gM:['γ_M',n(m.gM)],fmk:['f_{m,k}',m.fm+' MPa'],fvk:['f_{v,k}',n(m.fv)+' MPa'],E:['E_{0,mean}',n(m.E,0)+' MPa'],kdef:['k_{def}',n(sc.kdef)],psi2:['ψ_2',n(sc.psi2)]
+  };
+  return keys.map(k=>L[k]);
+}
+const ldLab=(sc,given)=>given?[{t:'q',a:0,b:sc.L,lab:'p_u = '+n(sc.pu,2)+' kN/m'}]:[{t:'q',a:0,b:sc.L,lab:'g + '+(isP(sc)?'s':'q')}];
+const pack=(sc,o)=>({sc,proj:projTxt(sc),...o});
+
+/* ---------- exercises ---------- */
+const G={};
+G.charges=lv=>{
+  if(lv==1){const sc=solive(false);return pack(sc,{kind:'Descente de charges',title:'Charges sur une solive de plancher',loads:ldLab(sc),data:D(sc,['e','L','G','Q']),stmt:'Le poids propre des solives est compris dans G. Déterminez les charges linéiques reprises par une solive courante, puis la combinaison ELU.',steps:[B.g(sc),B.v(sc),B.pu(sc)]})}
+  if(lv==2){const sc=solive(true);return pack(sc,{kind:'Descente de charges',title:'Composition du plancher et charges sur une solive',comp:1,loads:ldLab(sc),data:D(sc,['e','L','sec','gam','Q']),stmt:'À partir de la composition du plancher, déterminez les charges linéiques d’une solive courante, poids propre compris, puis les combinaisons ELU et ELS.',steps:[B.Gsum(sc),B.pp(sc),B.g(sc),B.v(sc),B.pu(sc),B.pser(sc)]})}
+  const sc=panne();return pack(sc,{kind:'Descente de charges',title:'Charges sur une panne : toiture et neige',comp:1,loads:ldLab(sc),data:D(sc,['e','L','al','sec','mat','gam']),stmt:'Déterminez la charge de neige du site, puis les charges linéiques reprises par la panne et la combinaison ELU.',steps:[B.Gsum(sc),B.sk(sc),B.mu(sc),B.S(sc),B.pp(sc),B.g(sc),B.v(sc),B.pu(sc),B.duree(sc),B.kmod(sc)]});
+};
+G.solli=lv=>{
+  if(lv==1){const sc=solive(true);return pack(sc,{kind:'Sollicitations',title:'Solive sur deux appuis à l’ELU',loads:ldLab(sc,1),data:D(sc,['L','pu']),stmt:'La solive est modélisée par une poutre sur deux appuis simples. Calculez les sollicitations maximales.',steps:[B.R(sc),B.M(sc)]})}
+  if(lv==2){const sc=solive(false);return pack(sc,{kind:'Sollicitations',title:'De la charge surfacique aux sollicitations',loads:ldLab(sc),data:D(sc,['e','L','G','Q']),stmt:'Poids propre des solives compris dans G. Calculez la charge ELU d’une solive courante puis ses sollicitations maximales.',steps:[B.g(sc),B.v(sc),B.pu(sc),B.R(sc),B.M(sc)]})}
+  const P=pick(FLOORS),L=pick([3.5,4,4.5,5]),a=pick([1,1.25,1.5,1.75,2,2.5].filter(x=>x<=L-1)),pu=pick([2.5,3,3.5,4,4.5]),F=pick([6,7.5,8,9,10,12]);
+  const RB=(F*a+pu*L*L/2)/L,RA=F+pu*L-RB,Ma=RA*a-pu*a*a/2,Vm=Math.max(RA,RB);
+  return{sc:{type:'poutre',L},proj:`<b>${P.nom}</b> · ${P.lieu}. Une trémie est ménagée dans le ${P.piece} pour l’escalier. Le chevêtre qui borde la trémie s’appuie sur la solive d’enchevêtrure étudiée, doublée en 2 × 75 × 225 mm.`,kind:'Sollicitations',title:'Solive d’enchevêtrure recevant un chevêtre',loads:[{t:'q',a:0,b:L,lab:'p_u = '+n(pu)+' kN/m'},{t:'P',a,F,lab:'F_u = '+n(F)+' kN'}],data:[['Portée L',n(L)+' m'],['Charge répartie ELU p_u',n(pu)+' kN/m'],['Réaction du chevêtre (ELU) F_u',n(F)+' kN'],['Position de F_u depuis A',n(a)+' m']],stmt:'Étudiez la solive d’enchevêtrure à l’ELU : réactions d’appuis, effort tranchant et moment sous le chevêtre.',steps:[
+    Q('Réaction R_B','Appui de droite.','kN',RB,'Moments en A : R_B × L = F_u × a + p_u × L × L/2.',[`R_B = (${n(F)} × ${n(a)} + ${n(pu)} × ${n(L)} × ${n(L/2)}) / ${n(L)} = <b>${n(RB)} kN</b>`]),
+    Q('Réaction R_A','Appui de gauche.','kN',RA,'Équilibre vertical : R_A + R_B = F_u + p_u × L.',[`R_A = ${n(F)} + ${n(pu)} × ${n(L)} − ${n(RB)} = <b>${n(RA)} kN</b>`]),
+    Q('Effort tranchant V_{Ed}','Valeur maximale (au droit d’un appui).','kN',Vm,'Le maximum de |V| est la plus grande des deux réactions.',[`V_Ed = max(R_A ; R_B) = <b>${n(Vm)} kN</b>`]),
+    Q('Moment sous le chevêtre','M en x = a.','kN·m',Ma,'Coupez en x = a et regardez à gauche : M = R_A × a − p_u × a² / 2.',[`M(a) = ${n(RA)} × ${n(a)} − ${n(pu)} × ${n(a)}² / 2 = <b>${n(Ma)} kN·m</b>`])]};
+};
+G.elu=lv=>{
+  if(lv==1){const sc=solive(true);return pack(sc,{kind:'Vérification ELU',title:'Flexion d’une solive C24',loads:ldLab(sc,1),data:D(sc,['L','sec','mat','MEd','kmod','gM','fmk']),stmt:'Vérifiez la résistance en flexion de la solive (k_h = 1 car h ≥ 150 mm).',steps:[B.W(sc),B.sig(sc),B.fmd(sc),B.r1(sc),B.okELU(sc)]})}
+  if(lv==2){const sc=solive(true);sc.askV=1;return pack(sc,{kind:'Vérification ELU',title:'Flexion et cisaillement d’une solive',loads:ldLab(sc,1),data:D(sc,['L','sec','mat','pu','fmk','fvk','gM']),stmt:'Vérifiez la solive en flexion et en cisaillement.',steps:[B.M(sc),B.R(sc),B.W(sc),B.sig(sc),B.duree(sc),B.kmod(sc),B.fmd(sc),B.r1(sc),B.tau(sc),B.fvd(sc),B.r2(sc),B.okELU(sc)]})}
+  const sc=panne();sc.askV=1;return pack(sc,{kind:'Vérification ELU',title:'Panne en lamellé-collé sous neige',loads:ldLab(sc),data:D(sc,['e','L','al','sec','mat','gam','G','S','fmk','fvk','gM']),stmt:'Faites la descente de charges sur la panne, puis vérifiez-la en flexion et en cisaillement.',steps:[B.pp(sc),B.g(sc),B.v(sc),B.pu(sc),B.M(sc),B.R(sc),B.kmod(sc),B.kh(sc),B.sig(sc),B.fmd(sc),B.r1(sc),B.tau(sc),B.fvd(sc),B.r2(sc),B.okELU(sc)]});
+};
+G.els=lv=>{
+  if(lv==1){const sc=solive(true,s=>s.wV/s.l300>.45&&s.wV/s.l300<1.2);
+    return pack(sc,{kind:'Vérification ELS',title:'Flèche instantanée d’une solive',loads:[{t:'q',a:0,b:sc.L,lab:'q = '+n(sc.v,2)+' kN/m'}],data:D(sc,['L','sec','mat','v','E']),stmt:'Vérifiez la flèche instantanée due à la seule charge d’exploitation.',steps:[B.I(sc),B.wV(sc),B.l300(sc),C('Conclusion','La flèche instantanée sous Q est-elle vérifiée ?',['Oui','Non'],sc.wV<=sc.l300?0:1,'Comparez w_{inst,Q} à L/300.',[`${n(sc.wV)} mm ${sc.wV<=sc.l300?'≤':'>'} ${n(sc.l300)} mm : <b>${sc.wV<=sc.l300?'oui':'non'}</b>.`])]})}
+  if(lv==2){const sc=solive(true);sc.ask300=1;return pack(sc,{kind:'Vérification ELS',title:'Flèche nette finale avec fluage',loads:ldLab(sc),data:D(sc,['L','sec','mat','g','v','E','psi2']),stmt:'Sans contreflèche. Identifiez la classe de service, puis vérifiez w_{inst,Q} ≤ L/300 et w_{net,fin} ≤ L/200.',steps:[B.cs(sc),B.I(sc),B.wG(sc),B.wV(sc),B.l300(sc),B.wfin(sc),B.okELS(sc)]})}
+  const sc=solive(false),b=pick([63,75,100]),Lm=sc.L*1e3,pf=sc.g*(1+sc.kdef)+sc.v*(1+.3*sc.kdef),Ireq=5*pf*Lm**4/(384*11000*Lm/200),hmin=Math.cbrt(12*Ireq/b),H=[150,175,200,225,250,275,300],hc=H.find(x=>x>=hmin)||300;
+  return pack(sc,{kind:'Vérification ELS',title:'Pré-dimensionner une solive à la flèche',loads:ldLab(sc),data:[...D(sc,['e','L','G','Q']),['Bois','C24, E_{0,mean} = 11 000 MPa'],['Largeur imposée b',b+' mm'],['k_{def}, ψ_2','0,6 ; 0,3']],stmt:'Poids propre compris dans G, sans contreflèche. Déterminez la hauteur minimale de la solive pour respecter w_{net,fin} ≤ L/200.',steps:[
+    B.g(sc),B.v(sc),
+    Q('Charge équivalente de fluage p_{fin}','p_fin = g × (1 + k_def) + q × (1 + ψ_2 × k_def).','kN/m',pf,'Cette charge fictive donne directement w_{net,fin} avec la formule de la flèche.',[`p_fin = ${n(sc.g,3)} × 1,6 + ${n(sc.v,3)} × 1,18 = <b>${n(pf,3)} kN/m</b>`]),
+    Q('Moment quadratique minimal I_{min}','Pour que w_{net,fin} = L/200.','cm⁴',Ireq/1e4,'Isolez I : I = 5 × p_fin × L⁴ / (384 × E × L/200), en N et mm.',[`L/200 = ${n(Lm/200)} mm`,`I_min = 5 × ${n(pf,3)} × ${n(Lm,0)}⁴ / (384 × 11 000 × ${n(Lm/200)}) = ${n(Ireq,0)} mm⁴ = <b>${n(Ireq/1e4,1)} cm⁴</b>`]),
+    Q('Hauteur minimale h_{min}','Avec la largeur b imposée.','mm',hmin,'I = b × h³ / 12, donc h = (12 × I / b)^(1/3).',[`h_min = (12 × ${n(Ireq,0)} / ${b})^(1/3) = <b>${n(hmin,1)} mm</b>`]),
+    C('Hauteur commerciale','Quelle hauteur commerciale retenez-vous ?',H.map(x=>x+' mm'),H.indexOf(hc),'Prenez la première hauteur supérieure ou égale à h_min.',[`h_min = ${n(hmin,1)} mm, donc <b>h = ${hc} mm</b>${hmin>300?' (au-delà de 300 mm, prévoir du lamellé-collé ou réduire l’entraxe)':''}.`])]});
+};
+G.complet=lv=>{
+  if(lv<3){const sc=solive(lv==2);sc.askV=lv==2;sc.ask300=1;
+    const st=lv==2
+      ?[B.Gsum(sc),B.pp(sc),B.g(sc),B.v(sc),B.pu(sc),B.M(sc),B.R(sc),B.W(sc),B.sig(sc),B.kmod(sc),B.fmd(sc),B.r1(sc),B.tau(sc),B.fvd(sc),B.r2(sc),B.okELU(sc),B.cs(sc),B.I(sc),B.wG(sc),B.wV(sc),B.l300(sc),B.wfin(sc),B.okELS(sc),B.best(sc)]
+      :[B.g(sc),B.v(sc),B.pu(sc),B.M(sc),B.W(sc),B.sig(sc),B.fmd(sc),B.r1(sc),B.okELU(sc),B.I(sc),B.wV(sc),B.l300(sc),C('Conclusion ELS','La flèche instantanée sous Q respecte-t-elle L/300 ?',['Oui','Non'],sc.wV<=sc.l300?0:1,'Comparez w_{inst,Q} à L/300.',[`${n(sc.wV)} mm ${sc.wV<=sc.l300?'≤':'>'} ${n(sc.l300)} mm : <b>${sc.wV<=sc.l300?'oui':'non'}</b>.`])];
+    return pack(sc,{kind:'Étude complète',title:'Étude d’une solive de plancher',comp:lv==2?1:0,loads:ldLab(sc),data:D(sc,lv==2?['e','L','sec','mat','gam','Q','gM','fmk','fvk','E','psi2']:['e','L','sec','mat','G','Q','kmod','gM','fmk','E']),stmt:lv==2?'Sans contreflèche. Vérifiez la solive à l’ELU puis à l’ELS, et proposez la section commerciale la plus économique.':'Poids propre compris dans G. Vérifiez la solive en flexion à l’ELU, puis sa flèche instantanée à l’ELS.',steps:st})}
+  const sc=panne();sc.askV=1;sc.ask300=1;
+  return pack(sc,{kind:'Étude complète',title:'Étude d’une panne en lamellé-collé',comp:1,loads:ldLab(sc),data:D(sc,['e','L','al','sec','mat','gam','fmk','fvk','gM','E']),stmt:'Sans contreflèche. Faites l’étude complète de la panne, de la descente de charges au choix de la section commerciale.',steps:[B.Gsum(sc),B.sk(sc),B.mu(sc),B.S(sc),B.pp(sc),B.g(sc),B.v(sc),B.pu(sc),B.duree(sc),B.cs(sc),B.kmod(sc),B.M(sc),B.R(sc),B.kh(sc),B.sig(sc),B.fmd(sc),B.r1(sc),B.tau(sc),B.fvd(sc),B.r2(sc),B.okELU(sc),B.I(sc),B.wG(sc),B.wV(sc),B.l300(sc),B.wfin(sc),B.okELS(sc),B.best(sc)]});
+};
+const THEMES=[['charges','Descente de charges'],['solli','Réactions et sollicitations'],['elu','ELU flexion et cisaillement'],['els','ELS flèches'],['complet','Étude complète'],['mix','Mélange']];
+const LEVELS=[['1','Facile'],['2','Moyen'],['3','Difficile']];
+
+/* ---------- state ---------- */
+let S={theme:'charges',level:'1',ex:null,st:[],score:{ex:0,ok:0,tot:0,pts:0}};
+function newEx(){
+  const th=S.theme==='mix'?pick(['charges','solli','elu','els','complet']):S.theme;
+  const ex=G[th](+S.level),sc=ex.sc;
+  S.ex={kind:ex.kind,title:ex.title,proj:ex.proj,stmt:sub(ex.stmt),data:ex.data.map(([a,b])=>[sub(a),sub(b)]),steps:ex.steps,
+    comp:ex.comp?{t:isP(sc)?'Composition de la toiture (par m² de rampant)':'Composition du plancher (hors solives)',rows:sc.comp}:null,
+    fig:{type:sc.type,L:sc.L,e:sc.e,al:sc.al,loads:ex.loads.map(l=>({...l,lab:sub(l.lab)})),sec:sc.b?sc.b+' × '+sc.h:''}};
+  S.st=ex.steps.map(()=>({tries:0,ok:false,shown:false,hint:false,val:'',pickd:null}));S.score.ex++;render();
+}
+
+/* ---------- drawing ---------- */
+function drawFig(){
+  const s=$('fig'),W=s.clientWidth,H=s.clientHeight,ex=S.ex;if(!W||!ex)return;
+  const f=ex.fig,m=Math.max(48,W*.08),X=x=>m+x/f.L*(W-2*m);let g='';
+  const st='stroke="var(--ink)" stroke-width="1.5"';
+  g+=`<defs><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="var(--wood)" stroke-width="3" opacity=".6"/></pattern></defs>`;
+  let top=0;
+  if(f.type==='solive'){
+    const ph=Math.min(150,H*.4),py=14,ny=4,gap=(ph-20)/(ny-1),k=1,yc=py+10+gap*k;
+    g+=`<rect x="${X(0)}" y="${py}" width="${X(f.L)-X(0)}" height="${ph}" fill="var(--bg)" stroke="var(--line)"/>`;
+    g+=`<rect x="${X(0)-12}" y="${py}" width="12" height="${ph}" fill="var(--con)" stroke="var(--line)"/><rect x="${X(f.L)}" y="${py}" width="12" height="${ph}" fill="var(--con)" stroke="var(--line)"/>`;
+    g+=`<rect x="${X(0)}" y="${yc-gap/2}" width="${X(f.L)-X(0)}" height="${gap}" fill="url(#hat)"/>`;
+    for(let i=0;i<ny;i++){const y=py+10+gap*i;g+=`<rect x="${X(0)-6}" y="${y-3.5}" width="${X(f.L)-X(0)+12}" height="7" fill="${i===k?'var(--wood)':'var(--con)'}" stroke="${i===k?'var(--ink)':'var(--line)'}"/>`}
+    const xr=X(f.L)+16;g+=`<path d="M${xr} ${yc}h8M${xr} ${yc+gap}h8M${xr+4} ${yc}V${yc+gap}" stroke="var(--mut)"/><text x="${xr+10}" y="${yc+gap/2+5}">e</text>`;
+    g+=`<text x="${(X(0)+X(f.L))/2}" y="${yc-gap/2-6}" text-anchor="middle">solive étudiée, bande de chargement e = ${n(f.e)} m</text>`;
+    g+=`<text x="${X(0)}" y="${py+ph+18}" font-size="13">Vue en plan du plancher, murs porteurs aux extrémités</text>`;
+    top=py+ph+26;
+  }else if(f.type==='panne'){
+    const ph=Math.min(160,H*.42),py=10,al=f.al*Math.PI/180,eave=py+ph-22,hsMax=Math.min((W-2*m)/2,(ph-30)/Math.tan(al)),hs=hsMax,cx=W/2,rid=eave-hs*Math.tan(al);
+    const P=t=>[cx-hs+hs*t,eave-hs*Math.tan(al)*t];
+    g+=`<rect x="${cx-hs-4}" y="${eave}" width="10" height="${ph+py-eave-2}" fill="var(--con)"/><rect x="${cx+hs-6}" y="${eave}" width="10" height="${ph+py-eave-2}" fill="var(--con)"/>`;
+    const [a1x,a1y]=P(.27),[a2x,a2y]=P(.73);
+    g+=`<path d="M${a1x} ${a1y}L${a2x} ${a2y}L${a2x} ${a2y-14}L${a1x} ${a1y-14}Z" fill="url(#hat)"/>`;
+    g+=`<path d="M${cx-hs-10} ${eave+10*Math.tan(al)}L${cx} ${rid}L${cx+hs+10} ${eave+10*Math.tan(al)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    for(const [t,side] of [[.04,-1],[.5,-1],[1,0],[.5,1],[.04,1]]){const [x0,y0]=P(t),x=side===1?2*cx-x0:x0,on=t===.5&&side===-1;g+=`<rect x="${x-5}" y="${y0+2}" width="10" height="18" fill="${on?'var(--wood)':'var(--con)'}" stroke="${on?'var(--ink)':'var(--line)'}"/>`}
+    const [p1x]=P(.04),[p2x]=P(.5),yd=py+ph-4;
+    g+=`<path d="M${p1x} ${yd}H${p2x}M${p1x} ${yd-5}v10M${p2x} ${yd-5}v10" stroke="var(--mut)"/><text x="${(p1x+p2x)/2}" y="${yd-6}" text-anchor="middle">e = ${n(f.e)} m</text>`;
+    g+=`<path d="M${cx-hs+40} ${eave}A40 40 0 0 0 ${cx-hs+40*Math.cos(al)} ${eave-40*Math.sin(al)}" fill="none" stroke="var(--mut)"/><text x="${cx-hs+46}" y="${eave-6}">α = ${f.al}°</text>`;
+    g+=`<text x="${Math.max(8,cx-hs)}" y="${py+14}" font-size="13">Coupe sur la toiture</text><text x="${a2x+12}" y="${a2y-6}" font-size="13">bande reprise</text>`;
+    top=py+ph+16;
+  }
+  const y0=top+(H-top)*(top?.5:.46);
+  g+=`<path d="M${X(0)} ${y0+8}l-13 22h26z" fill="var(--con)" ${st}/><path d="M${X(0)-18} ${y0+30}h36" ${st}/>`;
+  g+=`<path d="M${X(f.L)} ${y0+8}l-13 22h26z" fill="var(--con)" ${st}/><circle cx="${X(f.L)-6}" cy="${y0+34}" r="3.5" fill="none" ${st}/><circle cx="${X(f.L)+6}" cy="${y0+34}" r="3.5" fill="none" ${st}/><path d="M${X(f.L)-18} ${y0+38}h36" ${st}/>`;
+  g+=`<text x="${X(0)-20}" y="${y0+5}" text-anchor="end" font-weight="700">A</text><text x="${X(f.L)+20}" y="${y0+5}" font-weight="700">B</text>`;
+  g+=`<rect x="${X(0)}" y="${y0-6}" width="${X(f.L)-X(0)}" height="12" fill="var(--wood)" ${st}/>`;
+  const hasP=f.loads.some(l=>l.t==='P');
+  for(const l of f.loads){
+    if(l.t==='q'){const a=X(l.a),b=X(l.b),tq=y0-(top?44:56),k=Math.max(2,Math.round((b-a)/24));
+      g+=`<rect x="${a}" y="${tq-3}" width="${b-a}" height="3" fill="var(--ink)"/>`;
+      for(let i=0;i<=k;i++){const x=a+(b-a)*i/k;g+=`<path d="M${x} ${tq}V${y0-12}" stroke="var(--ink)" stroke-width="1.2"/><path d="M${x-4} ${y0-18}l4 8 4-8z" fill="var(--ink)"/>`}
+      g+=`<text x="${hasP?a+6:(a+b)/2}" y="${tq-9}" text-anchor="${hasP?'start':'middle'}">${l.lab}</text>`;
+    }else{const x=X(l.a),tp=y0-(top?70:100);
+      g+=`<path d="M${x} ${tp}V${y0-14}" stroke="var(--ink)" stroke-width="3"/><path d="M${x-8} ${y0-22}l8 16 8-16z" fill="var(--ink)"/><text x="${x+10}" y="${tp+8}" font-weight="700">${l.lab}</text>`;}
+  }
+  const dim=(x1,x2,y,t)=>`<path d="M${X(x1)} ${y}H${X(x2)}M${X(x1)} ${y-5}v10M${X(x2)} ${y-5}v10" stroke="var(--mut)"/><text x="${(X(x1)+X(x2))/2}" y="${y-6}" text-anchor="middle">${t}</text>`;
+  let yd=y0+62;
+  for(const l of f.loads)if(l.t==='P'){g+=dim(0,l.a,yd,'a = '+n(l.a)+' m');yd+=28}
+  g+=dim(0,f.L,Math.min(H-8,yd),'L = '+n(f.L)+' m');
+  if(f.sec)g+=`<text x="${W-10}" y="${H-10}" text-anchor="end" font-size="13">section ${f.sec} mm</text>`;
+  s.innerHTML=g;
+}
+
+/* ---------- render ---------- */
+const parse=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+function award(t){t.ok=true;S.score.ok++;S.score.tot++;S.score.pts+=t.tries===1?(t.hint?1:2):1}
+function renderQs(){
+  const ex=S.ex,first=S.st.findIndex(t=>!t.ok&&!t.shown);
+  $('qs').innerHTML=ex.steps.map((q,i)=>{const t=S.st[i],cls=t.ok?'q ok':(i===first?'q on':'q'),locked=t.ok||t.shown;
+    const fb=t.ok?`<p class="fb good">Correct${t.tries>1?' (après '+t.tries+' essais)':''}.</p>`:t.tries&&!t.shown?`<p class="fb bad">Pas encore. ${t.tries>=2?'Essayez l’indice ou la correction.':'Vérifiez vos unités et réessayez.'}</p>`:'';
+    const inp=q.choice
+      ?`<div class="ans">${q.choice.map((c,j)=>`<button type="button" class="ch${locked&&j===q.ans?' yes':''}${!locked&&t.pickd===j?' no':''}" data-c="${i}:${j}" ${locked?'disabled':''}>${c}</button>`).join('')}</div>`
+      :`<form class="ans" data-i="${i}"><label><input id="in${i}" inputmode="decimal" autocomplete="off" aria-label="Réponse question ${i+1}" value="${String(t.val).replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]))}" ${locked?'readonly':''}><span class="u">${q.unit||'sans unité'}</span></label>${locked?'':'<button class="pri" type="submit">Vérifier</button>'}</form>`;
+    return`<div class="${cls}"><div class="qh"><h3>Question ${i+1} · ${q.t}</h3><small>${t.ok?'réussie':t.shown?'corrigée':''}</small></div><p>${q.txt}</p>${inp}${fb}
+    <div class="tools">${locked?'':`<button class="lnk" data-h="${i}" type="button">${t.hint?'Masquer l’indice':'Indice'}</button>`}<button class="lnk" data-s="${i}" type="button">${locked?(t.open?'Masquer la correction':'Correction'):'Voir la correction'}</button></div>
+    ${t.hint&&!locked?`<div class="hint">${q.hint}</div>`:''}${t.open?`<div class="sol">${q.sol.map(l=>`<div>${l}</div>`).join('')}</div>`:''}</div>`}).join('');
+  const fin=S.st.every(t=>t.ok||t.shown),good=S.st.filter(t=>t.ok).length;
+  $('end').innerHTML=fin?`<div class="done"><p>${good===S.st.length?'Exercice réussi':'Exercice terminé'} : ${good} / ${S.st.length} bonnes réponses.</p><button class="pri" id="next" type="button">Exercice suivant</button></div>`:'';
+}
+function renderScore(){const sc=S.score;$('score').innerHTML=`<div><b>${sc.ex}</b><span>exercices</span></div><div><b>${sc.ok} / ${sc.tot}</b><span>bonnes réponses</span></div><div><b>${sc.pts}</b><span>points</span></div>`}
+function render(){
+  const ex=S.ex;$('kind').textContent=ex.kind+' · niveau '+LEVELS.find(l=>l[0]===S.level)[1].toLowerCase();
+  $('title').textContent=ex.title;$('proj').innerHTML=ex.proj;$('stmt').innerHTML=ex.stmt;
+  $('data').innerHTML=ex.data.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
+  $('comp').innerHTML=ex.comp?`<table class="comp"><caption>${ex.comp.t}</caption><tbody>${ex.comp.rows.map(r=>`<tr><td>${r[0]}</td><td>${n(r[1])} kN/m²</td></tr>`).join('')}</tbody></table><p class="note">Poids surfaciques indicatifs, à remplacer par ceux des fiches techniques du projet.</p>`:'';
+  for(const b of document.querySelectorAll('#themes button'))b.setAttribute('aria-pressed',b.dataset.v===S.theme);
+  for(const b of document.querySelectorAll('#levels button'))b.setAttribute('aria-pressed',b.dataset.v===S.level);
+  drawFig();renderQs();renderScore();
+}
+
+$('themes').innerHTML=THEMES.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
+$('levels').innerHTML=LEVELS.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.theme=b.dataset.v;newEx()}});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.level=b.dataset.v;newEx()}});
+$('new').addEventListener('click',newEx);
+const focusNext=()=>{const nx=S.st.findIndex(s=>!s.ok&&!s.shown);const el=nx>=0&&$('in'+nx);if(el)el.focus()};
+$('qs').addEventListener('submit',e=>{
+  e.preventDefault();const i=+e.target.dataset.i,t=S.st[i],q=S.ex.steps[i],raw=$('in'+i).value,v=parse(raw);
+  t.val=raw;if(isNaN(v))return;t.tries++;
+  const ok=Math.abs(Math.abs(v)-Math.abs(q.ans))<=Math.max(.03*Math.abs(q.ans),.006);
+  if(ok)award(t);renderQs();renderScore();if(ok)focusNext();else $('in'+i).focus();
+});
+$('qs').addEventListener('input',e=>{const m=e.target.id.match(/^in(\d+)$/);if(m)S.st[+m[1]].val=e.target.value});
+$('qs').addEventListener('click',e=>{
+  const h=e.target.closest('[data-h]'),s=e.target.closest('[data-s]'),c=e.target.closest('[data-c]');
+  if(c){const [i,j]=c.dataset.c.split(':').map(Number),t=S.st[i];if(t.ok||t.shown)return;t.tries++;t.pickd=j;if(j===S.ex.steps[i].ans)award(t);renderQs();renderScore();if(t.ok)focusNext();return}
+  if(h){const t=S.st[+h.dataset.h];t.hint=!t.hint;renderQs()}
+  if(s){const i=+s.dataset.s,t=S.st[i],q=S.ex.steps[i];
+    if(!t.ok&&!t.shown){t.shown=true;t.open=true;S.score.tot++;if(!q.choice)t.val=n(q.ans,3)}else t.open=!t.open;renderQs();renderScore()}
+});
+$('end').addEventListener('click',e=>{if(e.target.id==='next'){newEx();window.scrollTo({top:0,behavior:'smooth'})}});
+const ro=new ResizeObserver(()=>drawFig());ro.observe($('fig'));
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.ex&&d.ex.proj){S=d;render()}else{S.score.ex=0;newEx()}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
