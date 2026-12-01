@@ -80,6 +80,39 @@ svg text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink);paint-o
 .sol div{margin:2px 0;overflow-wrap:anywhere}
 .done{border:2px solid var(--ink);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .done p{margin:0;font-weight:700}
+.wb{border-color:var(--wood)}
+.why{margin-top:10px;padding:12px 14px;border-left:4px solid var(--wood);background:color-mix(in srgb,var(--wood) 12%,var(--bg));font-size:15px}
+.why p{margin:0 0 8px}
+.pic{display:block;width:100%;max-width:420px;height:auto;margin-top:6px}
+.pic text{font-size:12px;stroke:none}
+.bars{display:grid;gap:4px;margin-top:6px}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.br i{display:block;height:12px;background:var(--con)}
+.br.on i{background:var(--wood)}
+.br.on span,.br.on b{font-weight:700}
+.br b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.flow button{min-height:38px;padding:0 10px;border-color:var(--line);font-size:14px}
+.flow button.done{background:var(--con2)}
+.flow button.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--yel)}
+.flow small{color:var(--mut);font-variant-numeric:tabular-nums}
+.lab{margin-top:18px;border:1px solid var(--line);padding:14px 16px;background:var(--bg)}
+.lab h3{margin-bottom:6px}
+.lab p{margin:6px 0}
+.lgrid{display:grid;grid-template-columns:auto minmax(0,1fr) 5.5em;gap:6px 12px;align-items:center;font-size:15px}
+.lgrid input{width:100%;accent-color:var(--wood);min-height:32px}
+.lgrid output{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#labfig{display:block;width:100%;max-width:440px;height:auto;margin:8px auto 0}
+#labfig text{font-size:12px;stroke:var(--bg)}
+.gauges{display:grid;gap:6px;margin-top:4px}
+.ga{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.ga .tr{position:relative;height:14px;background:var(--con2);border:1px solid var(--line)}
+.ga .tr i{position:absolute;inset:0 auto 0 0;background:var(--good)}
+.ga .tr em{position:absolute;left:66.67%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.ga.bad .tr i{background:var(--bad)}
+.ga b{text-align:right;font-variant-numeric:tabular-nums}
+.ga.bad b{color:var(--bad)}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,1fr) auto}.br i{grid-column:1/-1;order:3}.ga{grid-template-columns:minmax(0,1fr) 4em}.ga .tr{grid-column:1/-1;order:3}}
 details{border-top:2px solid var(--ink);padding-top:12px}
 summary{cursor:pointer;font-weight:700;font-size:20px;min-height:44px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:8px 36px}
@@ -117,8 +150,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <ul class="data" id="data"></ul>
     <div id="comp"></div>
     <p class="stmt" id="stmt"></p>
+    <section class="lab" id="lab" aria-label="Laboratoire"></section>
   </div>
   <div>
+    <div id="flow"></div>
     <div id="end"></div>
     <div id="qs"></div>
     <p class="note">Les réponses sont acceptées à 3 % près pour tolérer les arrondis intermédiaires. Vous pouvez écrire 12,5 ou 12.5. Donnez les valeurs positives, dans l'unité indiquée.</p>
@@ -300,6 +335,77 @@ const B={
   }
 };
 
+/* ---------- à quoi ça sert ? ---------- */
+const kgs=v=>n(Math.round(v*100/5)*5,0);
+const bars=(rows,unit,cur)=>{const mx=Math.max(...rows.map(r=>r[1]));return`<div class="bars">${rows.map(([l,v,on])=>`<div class="br${on?' on':''}"><span>${l}</span><i style="width:${Math.max(3,v/mx*100).toFixed(1)}%"></i><b>${n(v,2)}${unit}</b></div>`).join('')}</div>`};
+const svg=(h,body)=>`<svg class="pic" viewBox="0 0 320 ${h}" role="img">${body}</svg>`;
+const PIC={
+  band:sc=>{let s='';for(let i=0;i<4;i++){const y=18+i*26;s+=`<rect x="30" y="${y-3}" width="260" height="6" fill="${i===1?'var(--wood)':'var(--con)'}" stroke="${i===1?'var(--ink)':'none'}"/>`}
+    return svg(118,`<rect x="30" y="31" width="260" height="26" fill="url(#hat2)"/><defs><pattern id="hat2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="var(--wood)" stroke-width="3" opacity=".6"/></pattern></defs>${s}<rect x="18" y="8" width="12" height="90" fill="var(--con)"/><rect x="290" y="8" width="12" height="90" fill="var(--con)"/><text x="160" y="114" text-anchor="middle">${isP(sc)?'la panne':'cette solive'} porte ${n(sc.e)} × ${n(sc.L)} = ${n(sc.e*sc.L)} m²${isP(sc)?' (en plan)':' de plancher'}</text>`)},
+  pu:sc=>bars([['g (permanent)',sc.g],[(isP(sc)?'s':'q')+' (variable)',sc.v],['ELS : g + '+(isP(sc)?'s':'q'),sc.pser],['ELU : 1,35 g + 1,5 '+(isP(sc)?'s':'q'),sc.pu,1]],' kN/m'),
+  snow:sc=>{const seen={},rows=[];for(const r of ROOFS){const v=SK0[r.zone]+dsk(r.alt);if(!seen[r.lieu]){seen[r.lieu]=1;rows.push([r.lieu.replace(/ \(\d+\)/,'')+' · '+r.alt+' m',v,r.lieu===sc.P.lieu])}}rows.sort((a,b)=>a[1]-b[1]);return bars(rows,' kN/m²')},
+  duree:sc=>bars([['Permanente (poids propre)',.6,0],['Long terme (stockage)',.7,0],['Moyen terme (exploitation Q)',.8,!isP(sc)],['Court terme (neige ≤ 1 000 m)',.9,isP(sc)],['Instantanée (vent)',1.1,0]],''),
+  W:sc=>{const Wf=sc.h*sc.b*sc.b/6/1e3,We=sc.W/1e3,s=60/Math.max(sc.b,sc.h);
+    return svg(120,`<rect x="${70-sc.h*s/2}" y="${60-sc.b*s/2}" width="${sc.h*s}" height="${sc.b*s}" fill="var(--wood)" stroke="var(--ink)"/><text x="70" y="112" text-anchor="middle">à plat : W = ${n(Wf,0)} cm³</text><rect x="${240-sc.b*s/2}" y="${60-sc.h*s/2}" width="${sc.b*s}" height="${sc.h*s}" fill="var(--wood)" stroke="var(--ink)"/><text x="240" y="112" text-anchor="middle">sur chant : W = ${n(We,0)} cm³</text>`)},
+  sig:sc=>svg(120,`<path d="M30 40Q160 75 290 40V64Q160 99 30 64Z" fill="var(--wood)" stroke="var(--ink)"/>${[70,120,160,200,250].map(x=>`<path d="M${x-9} 30h18M${x-9} 30l5-4M${x+9} 30l-5-4" stroke="var(--ink)"/><path d="M${x-12} 96h24M${x+12} 96l-5-4M${x-12} 96l5-4" stroke="var(--bad)"/>`).join('')}<text x="160" y="20" text-anchor="middle">fibres du dessus comprimées</text><text x="160" y="116" text-anchor="middle">fibres du dessous tendues : σ = ${n(sc.sig,1)} MPa</text>`),
+  tau:()=>svg(110,`${[0,1,2].map(i=>`<path d="M${30+i*6} ${30+i*16}Q160 ${55+i*16} ${290-i*6} ${30+i*16}" fill="none" stroke="var(--wood)" stroke-width="12"/>`).join('')}<path d="M24 22v48M296 22v48" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="160" y="104" text-anchor="middle">les couches glissent les unes sur les autres près des appuis</text>`),
+  I:sc=>{const hs=[sc.h-50,sc.h-25,sc.h,sc.h+25,sc.h+50].filter(h=>h>=100);return bars(hs.map(h=>[sc.b+' × '+h+' mm',sc.b*h**3/12/1e4,h===sc.h]),' cm⁴')},
+  w:sc=>svg(120,`<path d="M30 30H290" stroke="var(--con)" stroke-width="10"/><path d="M30 30Q160 80 290 30" fill="none" stroke="var(--wood)" stroke-width="10"/><path d="M30 46Q160 96 290 46" fill="none" stroke="var(--mut)" stroke-width="3"/><path d="M150 70l6 10-5 6 7 10" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M160 30V55" stroke="var(--ink)"/><text x="168" y="46">w</text><text x="160" y="116" text-anchor="middle">plafond ou carrelage qui fissure si la flèche est trop grande</text>`),
+  fl:sc=>{const a=sc.wG+sc.wV||1,f=sc.wfin||a*1.6;return svg(120,`<path d="M40 20V96H300" fill="none" stroke="var(--mut)"/><path d="M40 96L40 ${96-60*a/f}C90 ${96-60*a/f+2} 120 ${96-60*.92} 300 36" fill="none" stroke="var(--wood)" stroke-width="4"/><text x="46" y="${92-60*a/f}">fin du chantier</text><text x="296" y="30" text-anchor="end">après des années : × ${n(1+sc.kdef)} sur G</text><text x="300" y="114" text-anchor="end">temps</text><text x="12" y="24">w</text>`)}
+};
+const WHY={
+  Gsum:sc=>isP(sc)?`La couverture pèse en permanence sur les pannes, toute la vie du bâtiment. ⟦Ici ${n(sc.Gr)} kN/m², soit environ ${kgs(sc.Gr)} kg sur chaque m² de toit. ⟧Des tuiles terre cuite pèsent environ 45 kg/m², un bac acier près de dix fois moins : le choix de la couverture change la taille des pannes.`:`Un plancher est un mille-feuille : revêtement, panneau, isolant, plafond. Chaque couche pèse en permanence sur les solives. ⟦Ici ${n(sc.G)} kN/m², soit environ ${kgs(sc.G)} kg par m². ⟧Oublier une couche, par exemple une chape sèche acoustique (environ 30 kg/m²), peut suffire à rendre une solive trop souple.`,
+  sk:sc=>`La neige est souvent la charge la plus lourde d’une toiture. ⟦Ici, le sol peut porter ${n(sc.sk,2)} kN/m², soit environ ${kgs(sc.sk)} kg de neige par m². ⟧Plus on monte en altitude, plus elle est lourde. Chaque hiver de forte neige, des hangars s’effondrent parce que cette charge a été sous-estimée.`,
+  mu:sc=>`La neige glisse sur les toits pentus. Plus la pente est forte, moins il en reste sur le toit.⟦ À ${sc.al}°, on garde ${n(sc.mu*100,0)} % de la neige du sol.⟧ Sur une toiture presque plate, au contraire, elle s’accumule et ne part qu’en fondant.`,
+  S:sc=>`C’est le poids de neige réellement posé sur la toiture, par m² mesuré à plat, vu du ciel⟦ : environ ${kgs(sc.S)} kg/m² ici⟧.`,
+  pp:sc=>`Une poutre se porte d’abord elle-même. ⟦Cette ${sc.type} de ${n(sc.L)} m pèse environ ${kgs(sc.ppv*sc.L)} kg. ⟧Pour une petite solive c’est peu, pour une grosse panne en lamellé-collé ce n’est plus négligeable.`,
+  g:sc=>isP(sc)?`La panne porte la bande de toiture située entre les deux pannes voisines. Comme la couverture est inclinée, cette bande est plus longue en rampant qu’en plan : à ${sc.al}°, ${n(sc.e)} m en plan font ${n(sc.e/sc.cos,2)} m de toit. Oublier le cos α, c’est sous-estimer le poids des tuiles.`:`Chaque solive porte la bande de plancher qui l’entoure, sur une largeur égale à l’entraxe, comme des planches posées sur des tréteaux. Rapprocher les solives (entraxe 40 cm au lieu de 60 cm) réduit la charge de chacune d’un tiers.`,
+  v:sc=>isP(sc)?`La neige s’ajoute au poids de la toiture pendant quelques jours ou semaines par an. ⟦Sur cette panne, elle représente ${n(sc.v/(sc.g+sc.v)*100,0)} % de la charge totale.⟧`:`La charge d’exploitation représente les meubles, les personnes, une fête entre amis : ${n(sc.Qk)} kN/m², soit environ ${kgs(sc.Qk)} kg par m² en ${sc.P.cat.split(' (')[0]}. Ce n’est pas la charge de tous les jours, c’est un cas défavorable raisonnable.`,
+  pu:sc=>`À l’ELU, on imagine une situation exceptionnelle où les charges sont un peu plus lourdes que prévu, et on vérifie que la poutre ne casse pas. Le coefficient est plus fort sur la charge variable (1,5) que sur le poids des matériaux (1,35), car elle est plus incertaine.`,
+  pser:sc=>`À l’ELS, on regarde le bâtiment au quotidien : pas de coefficient de sécurité, on veut savoir s’il se déforme trop (portes qui frottent, plafond qui fissure, plancher qui vibre).`,
+  duree:sc=>`Le bois se fatigue sous une charge qui dure : une étagère pleine de livres fléchit avec les années, alors qu’elle supporte sans problème une personne qui s’y appuie quelques secondes. Plus la charge est courte, plus le bois résiste.`,
+  kmod:sc=>`k_mod réduit la résistance du bois selon la durée de la charge et l’humidité. Sous une charge de ${isP(sc)?'court terme comme la neige':'moyen terme comme l’exploitation'}, le bois garde une bonne part de sa résistance de laboratoire⟦ (${n(sc.kmod*100,0)} %)⟧ ; sous son seul poids propre, toute sa vie, seulement 60 %.`,
+  cs:sc=>`L’humidité affaiblit le bois et le fait fluer davantage. ⟦${isP(sc)?sc.P.ch:'Un local chauffé'} correspond à la classe ${sc.cs}. ⟧Dans un préau ou un comble perdu, plus humide, la flèche finale augmente de 80 % au lieu de 60 %.`,
+  R:sc=>`La réaction, c’est la force que la ${sc.type||'poutre'} exerce sur son appui⟦ : environ ${kgs(sc.V)} kg ici⟧. Elle sert à dimensionner l’appui (sabot métallique, longueur d’appui sur le mur) et à continuer la descente de charges vers les murs, puis les fondations.`,
+  M:sc=>`Le moment fléchissant mesure l’envie de la poutre de plier. Il est maximal au milieu de la portée : c’est là qu’une poutre trop faible casse, comme une règle qu’on plie entre deux mains. Il croît avec L² : une portée 2 fois plus longue donne un moment 4 fois plus grand.`,
+  W:sc=>`W mesure l’efficacité de la forme de la section en flexion. Une planche posée à plat plie facilement, posée sur la tranche elle est très raide : même bois, mais W beaucoup plus grand. C’est pour ça qu’on pose toujours les solives sur chant.`,
+  sig:sc=>`La flexion comprime les fibres du dessus et tire sur celles du dessous. σ est l’effort par mm² sur la fibre la plus sollicitée. S’il dépasse la résistance du bois, la poutre se rompt, en général par le dessous, souvent à partir d’un nœud.`,
+  kh:sc=>`Une petite pièce de bois a statistiquement moins de défauts (nœuds, fentes) qu’une grosse. L’Eurocode lui accorde donc un petit bonus de résistance, ⟦de ${n((sc.kh-1)*100,1)} % ici⟧.`,
+  fmd:sc=>`On part de la résistance mesurée en laboratoire (f_{m,k} = ${sc.m.fm} MPa), on la réduit selon la durée de la charge (k_mod) et on la divise par γ_M = ${n(sc.m.gM)} pour couvrir les incertitudes sur la qualité du bois. C’est la résistance sur laquelle on peut vraiment compter.`,
+  r1:sc=>`Le taux de travail dit quelle part de sa capacité la poutre utilise. 0,70 veut dire 70 % : il reste de la marge. Au-delà de 1, elle est sous-dimensionnée et risque de casser sous les charges exceptionnelles.`,
+  tau:sc=>`Près des appuis, les fibres ont tendance à glisser les unes sur les autres, comme les feuilles d’un paquet qu’on plie. k_cr = 0,67 tient compte des fentes de séchage qui réduisent la largeur utile. C’est critique pour les poutres courtes et très chargées, ou entaillées aux appuis.`,
+  fvd:sc=>`Même principe que pour la flexion : résistance de laboratoire au cisaillement, réduite par k_mod et divisée par γ_M.`,
+  r2:sc=>`Comme pour la flexion : au-delà de 1, le bois risque de se fendre dans le sens des fibres au voisinage des appuis.`,
+  okELU:sc=>`L’ELU répond à la question la plus importante : est-ce que ça casse ? C’est la sécurité des personnes qui est en jeu.`,
+  I:sc=>`I mesure la raideur due à la forme de la section. Il augmente avec h³ : une solive 2 fois plus haute est 8 fois plus raide. Gagner 25 mm de hauteur change beaucoup la flèche.`,
+  wV:sc=>`C’est l’enfoncement de la ${sc.type} quand ${isP(sc)?'la neige tombe':'la pièce se remplit (meubles, personnes)'}. Trop de flèche, c’est un plancher qui paraît mou, de la vaisselle qui tinte, des cloisons qui se fissurent.`,
+  wG:sc=>`La flèche sous les charges permanentes existe dès la fin du chantier. Elle va encore augmenter avec les années à cause du fluage du bois.`,
+  l300:sc=>`L/300, c’est par exemple 15 mm pour 4,50 m de portée. Au-delà, les plafonds en plaque de plâtre et les carrelages risquent de fissurer.`,
+  wfin:sc=>`Le bois flue : sous une charge permanente, il continue à se déformer pendant des années. Pensez à une poutre ancienne qui s’est creusée au milieu. k_def mesure ce supplément : +60 % en local chauffé, +80 % en local non chauffé.`,
+  okELS:sc=>`L’ELS répond à la question : est-ce que le bâtiment reste confortable et sans désordres (fissures, portes coincées, eau qui stagne sur une toiture) ?`,
+  best:sc=>`Au bout du compte, il faut choisir une section qui existe chez le fournisseur, la plus économique qui passe toutes les vérifications. Trop grosse, on gaspille du bois et de l’argent ; trop petite, c’est le sinistre. Utilisez le laboratoire pour tester les sections.`,
+  RB:()=>`Le chevêtre récupère les charges des solives coupées par la trémie et les reporte sur la solive d’enchevêtrure. Celle-ci reçoit donc une grosse charge ponctuelle, et c’est pour ça qu’on la double. Ses réactions servent à vérifier les appuis sur les murs.`,
+  RA:()=>`L’appui le plus proche de la charge ponctuelle en reprend la plus grande part, comme quand deux personnes portent une planche avec un sac posé près de l’une d’elles.`,
+  Vmax:()=>`L’effort tranchant maximal sert à vérifier le cisaillement près des appuis et à choisir les sabots ou étriers métalliques.`,
+  Ma:()=>`Avec une charge ponctuelle, le moment est maximal sous la charge (ou tout près). C’est la valeur qui sert à vérifier la flexion de la solive doublée.`,
+  pfin:sc=>`Astuce de bureau d’études : en multipliant chaque charge par son coefficient de fluage, on obtient une charge fictive qui donne directement la flèche finale.`,
+  Imin:sc=>`On inverse le problème : au lieu de vérifier une section, on cherche la raideur minimale pour respecter la limite de flèche.`,
+  hmin:sc=>`La largeur des solives est souvent imposée (63, 75 ou 100 mm chez les fournisseurs) : on en déduit la hauteur minimale.`,
+  hc:sc=>`Les bois sont vendus dans des dimensions standard : on prend la première hauteur au-dessus du minimum calculé.`
+};
+WHY.okELS2=WHY.okELS;
+const REVEAL=new Set(['pu','snow','duree','W','sig','I','fl']);
+const PICK={g:'band',pu:'pu',pser:'pu',sk:'snow',duree:'duree',kmod:'duree',W:'W',sig:'sig',tau:'tau',I:'I',wV:'w',l300:'w',wG:'fl',wfin:'fl'};
+const STAGE={Gsum:0,sk:0,mu:0,S:0,pp:0,g:0,v:0,pu:0,pser:0,pfin:0,duree:1,kmod:1,cs:1,kh:1,R:2,M:2,RB:2,RA:2,Vmax:2,Ma:2,W:3,sig:3,fmd:3,r1:3,tau:3,fvd:3,r2:3,okELU:3,I:4,wV:4,wG:4,l300:4,wfin:4,okELS:4,Imin:4,hmin:4,best:5,hc:5};
+const STAGES=['Charges','Bois et durée','Sollicitations','Résistance ELU','Flèches ELS','Choix'];
+for(const k of Object.keys(B)){const f=B[k];B[k]=sc=>({...f(sc),k})}
+const TK=[['Réaction R<sub>B</sub>','RB'],['Réaction R<sub>A</sub>','RA'],['Effort tranchant V<sub>Ed</sub>','Vmax'],['Moment sous le chevêtre','Ma'],['Charge équivalente','pfin'],['Moment quadratique minimal','Imin'],['Hauteur minimale','hmin'],['Hauteur commerciale','hc'],['Conclusion','okELS']];
+
+/* ---------- laboratoire ---------- */
+const LABH={C24:[150,175,200,225,250,275,300],LC:[225,270,315,360,405,450,495]};
+const LABB={C24:[50,63,75,100,120],LC:[90,115,140,160,185]};
+function labCalc(base,o){const t={...base,...o};t.gBase=isP(t)?t.Gr*t.e/t.cos:t.G*t.e;t.v=isP(t)?t.S*t.e:t.Qk*t.e;return finish(t)}
+
 /* ---------- data lines ---------- */
 function D(sc,keys){
   const m=sc.m,L={
@@ -377,7 +483,15 @@ function newEx(){
   S.ex={kind:ex.kind,title:ex.title,proj:ex.proj,stmt:sub(ex.stmt),data:ex.data.map(([a,b])=>[sub(a),sub(b)]),steps:ex.steps,
     comp:ex.comp?{t:isP(sc)?'Composition de la toiture (par m² de rampant)':'Composition du plancher (hors solives)',rows:sc.comp}:null,
     fig:{type:sc.type,L:sc.L,e:sc.e,al:sc.al,loads:ex.loads.map(l=>({...l,lab:sub(l.lab)})),sec:sc.b?sc.b+' × '+sc.h:''}};
-  S.st=ex.steps.map(()=>({tries:0,ok:false,shown:false,hint:false,val:'',pickd:null}));S.score.ex++;render();
+  for(const q of ex.steps){
+    if(!q.k){const m=TK.find(([t])=>q.t.startsWith(t));q.k=m?m[1]:''}
+    try{q.why=WHY[q.k]?sub(WHY[q.k](sc)):''}catch(_){q.why=''}
+    try{q.pic=PICK[q.k]?PIC[PICK[q.k]](sc):''}catch(_){q.pic=''}
+    q.stage=STAGE[q.k]??0;
+  }
+  S.ex.id=String(Date.now());
+  S.ex.lab=(sc.type==='solive'||sc.type==='panne')?{base:sc,cur:{b:sc.b,h:sc.h,L:sc.L,e:sc.e},open:false}:null;
+  S.st=ex.steps.map(()=>({tries:0,ok:false,shown:false,hint:false,val:'',pickd:null,why:false}));S.score.ex++;render();
 }
 
 /* ---------- drawing ---------- */
@@ -443,11 +557,49 @@ function renderQs(){
     const inp=q.choice
       ?`<div class="ans">${q.choice.map((c,j)=>`<button type="button" class="ch${locked&&j===q.ans?' yes':''}${!locked&&t.pickd===j?' no':''}" data-c="${i}:${j}" ${locked?'disabled':''}>${c}</button>`).join('')}</div>`
       :`<form class="ans" data-i="${i}"><label><input id="in${i}" inputmode="decimal" autocomplete="off" aria-label="Réponse question ${i+1}" value="${String(t.val).replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]))}" ${locked?'readonly':''}><span class="u">${q.unit||'sans unité'}</span></label>${locked?'':'<button class="pri" type="submit">Vérifier</button>'}</form>`;
-    return`<div class="${cls}"><div class="qh"><h3>Question ${i+1} · ${q.t}</h3><small>${t.ok?'réussie':t.shown?'corrigée':''}</small></div><p>${q.txt}</p>${inp}${fb}
-    <div class="tools">${locked?'':`<button class="lnk" data-h="${i}" type="button">${t.hint?'Masquer l’indice':'Indice'}</button>`}<button class="lnk" data-s="${i}" type="button">${locked?(t.open?'Masquer la correction':'Correction'):'Voir la correction'}</button></div>
+    return`<div class="${cls}" id="q${i}"><div class="qh"><h3>Question ${i+1} · ${q.t}</h3><small>${t.ok?'réussie':t.shown?'corrigée':''}</small></div><p>${q.txt}</p>${inp}${fb}
+    <div class="tools">${locked?'':`<button class="lnk" data-h="${i}" type="button">${t.hint?'Masquer l’indice':'Indice'}</button>`}<button class="lnk" data-s="${i}" type="button">${locked?(t.open?'Masquer la correction':'Correction'):'Voir la correction'}</button>${q.why?`<button class="lnk wb" data-w="${i}" type="button" aria-expanded="${!!t.why}">À quoi ça sert ?</button>`:''}</div>
+    ${t.why&&q.why?`<div class="why"><p>${locked?q.why.replace(/[⟦⟧]/g,''):q.why.replace(/⟦[^⟧]*⟧/g,'')}</p>${q.pic?(locked||!REVEAL.has(PICK[q.k])?q.pic:'<p class="note">Le schéma chiffré s’affiche une fois la question résolue.</p>'):''}</div>`:''}
     ${t.hint&&!locked?`<div class="hint">${q.hint}</div>`:''}${t.open?`<div class="sol">${q.sol.map(l=>`<div>${l}</div>`).join('')}</div>`:''}</div>`}).join('');
   const fin=S.st.every(t=>t.ok||t.shown),good=S.st.filter(t=>t.ok).length;
+  renderFlow();renderLab();
   $('end').innerHTML=fin?`<div class="done"><p>${good===S.st.length?'Exercice réussi':'Exercice terminé'} : ${good} / ${S.st.length} bonnes réponses.</p><button class="pri" id="next" type="button">Exercice suivant</button></div>`:'';
+}
+function renderFlow(){
+  const ex=S.ex,cnt={};ex.steps.forEach((q,i)=>{const c=cnt[q.stage]=cnt[q.stage]||{n:0,d:0,first:i};c.n++;if(S.st[i].ok||S.st[i].shown)c.d++});
+  const firstOpen=S.st.findIndex(t=>!t.ok&&!t.shown),curSt=firstOpen<0?-1:ex.steps[firstOpen].stage;
+  $('flow').innerHTML=`<ol class="flow" aria-label="Fil du calcul">${Object.keys(cnt).map(Number).sort((a,b)=>a-b).map(k=>{const c=cnt[k];return`<li><button type="button" data-stage="${c.first}" class="${c.d===c.n?'done':''}${k===curSt?' on':''}">${STAGES[k]} <small>${c.d}/${c.n}</small></button></li>`}).join('')}</ol>`;
+}
+function labOpts(L){const lc=L.base.m.lc,hs=[...new Set([...LABH[lc?'LC':'C24'],L.base.h])].sort((a,b)=>a-b),bs=[...new Set([...LABB[lc?'LC':'C24'],L.base.b])].sort((a,b)=>a-b);
+  return{hs,bs,Lr:isP(L.base)?[3,8,.25]:[2.5,7,.25],er:isP(L.base)?[1,3,.25]:[.3,.8,.05]}}
+function renderLab(){
+  const L=S.ex.lab,el=$('lab');if(!L){el.innerHTML='';el.dataset.k='';return}
+  const fin=S.st.every(t=>t.ok||t.shown),on=L.open||fin,key=S.ex.id+(on?'on':'off');
+  if(el.dataset.k===key){if(on)labUpdate();return}
+  el.dataset.k=key;
+  if(!on){el.innerHTML=`<h3>Laboratoire : et si… ?</h3><p>Changez la hauteur, la largeur, la portée ou l’entraxe et voyez la ${L.base.type} plier et les vérifications passer au vert ou au rouge. Le laboratoire s’ouvre à la fin de l’exercice, car il affiche les résultats.</p><button class="lnk" id="labopen" type="button">L’ouvrir maintenant</button>`;return}
+  const o=labOpts(L),c=L.cur;
+  el.innerHTML=`<h3>Laboratoire : et si… ?</h3>
+  <div class="lgrid">
+   <label for="lh">Hauteur h</label><input type="range" id="lh" min="0" max="${o.hs.length-1}" step="1" value="${o.hs.indexOf(c.h)}"><output id="oh"></output>
+   <label for="lb">Largeur b</label><input type="range" id="lb" min="0" max="${o.bs.length-1}" step="1" value="${o.bs.indexOf(c.b)}"><output id="ob"></output>
+   <label for="lL">Portée L</label><input type="range" id="lL" min="${o.Lr[0]}" max="${o.Lr[1]}" step="${o.Lr[2]}" value="${c.L}"><output id="oL"></output>
+   <label for="le">Entraxe e</label><input type="range" id="le" min="${o.er[0]}" max="${o.er[1]}" step="${o.er[2]}" value="${c.e}"><output id="oe"></output>
+  </div>
+  <svg id="labfig" viewBox="0 0 320 80" role="img" aria-label="Déformée de la poutre"></svg>
+  <div id="labbars"></div><p id="labmsg"></p>
+  <button class="lnk" id="labreset" type="button">Revenir aux valeurs de l’énoncé</button>`;
+  labUpdate();
+}
+function labUpdate(){
+  const L=S.ex.lab,o=labOpts(L),c=L.cur,r=labCalc(L.base,c),b0=finish({...L.base});
+  $('oh').textContent=c.h+' mm';$('ob').textContent=c.b+' mm';$('oL').textContent=n(c.L)+' m';$('oe').textContent=n(c.e)+' m';
+  const rows=[['Flexion σ / f<sub>m,d</sub>',r.r1],['Cisaillement τ / f<sub>v,d</sub>',r.r2],['Flèche w<sub>inst</sub> / L/300',r.wV/r.l300],['Flèche w<sub>net,fin</sub> / L/200',r.wfin/r.l200]];
+  $('labbars').innerHTML=`<div class="gauges">${rows.map(([l,v])=>`<div class="ga${v>1?' bad':''}"><span>${l}</span><div class="tr"><i style="width:${Math.min(v/1.5,1)*100}%"></i><em></em></div><b>${n(v*100,0)} %</b></div>`).join('')}</div>`;
+  const amp=Math.min(r.wfin/r.l200,1.7)*24,bad=r.wfin>r.l200;
+  $('labfig').innerHTML=`<path d="M30 34H290" stroke="var(--con)" stroke-width="9"/><path d="M30 ${34+24}Q160 ${34+24} 290 ${34+24}" stroke="var(--mut)" stroke-dasharray="4 4" fill="none"/><path d="M30 34Q160 ${34+amp*2} 290 34" fill="none" stroke="${bad?'var(--bad)':'var(--wood)'}" stroke-width="9" stroke-linecap="round"/><path d="M30 40l-9 15h18zM290 40l-9 15h18z" fill="var(--con)" stroke="var(--ink)"/><text x="36" y="${34+38}" font-size="10">pointillés : limite L/200 (déformée exagérée)</text><text x="160" y="16" text-anchor="middle" font-size="11">flèche finale ${n(r.wfin,1)} mm pour ${n(r.l200,1)} mm admis</text>`;
+  const worst=rows.reduce((a,b)=>b[1]>a[1]?b:a),dw=r.wfin/b0.wfin;
+  $('labmsg').innerHTML=`${r.pass?'Tout passe.':'Ça ne passe pas.'} Le critère qui dimensionne est <b>${worst[0].replace(/<[^>]+>/g,'')}</b> (${n(worst[1]*100,0)} %). Par rapport à l’énoncé, la flèche finale est multipliée par ${n(dw,2)}${c.h!==L.base.h?` : passer de h = ${L.base.h} à ${c.h} mm la multiplie à elle seule par (${L.base.h}/${c.h})³ ≈ ${n((L.base.h/c.h)**3,2)}`:''}.`;
 }
 function renderScore(){const sc=S.score;$('score').innerHTML=`<div><b>${sc.ex}</b><span>exercices</span></div><div><b>${sc.ok} / ${sc.tot}</b><span>bonnes réponses</span></div><div><b>${sc.pts}</b><span>points</span></div>`}
 function render(){
@@ -465,6 +617,12 @@ $('levels').innerHTML=LEVELS.map(([v,t])=>`<button data-v="${v}">${t}</button>`)
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.theme=b.dataset.v;newEx()}});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.level=b.dataset.v;newEx()}});
 $('new').addEventListener('click',newEx);
+$('lab').addEventListener('input',e=>{const L=S.ex.lab;if(!L)return;const o=labOpts(L),t=e.target,v=+t.value;
+  if(t.id==='lh')L.cur.h=o.hs[v];else if(t.id==='lb')L.cur.b=o.bs[v];else if(t.id==='lL')L.cur.L=v;else if(t.id==='le')L.cur.e=v;else return;labUpdate()});
+$('lab').addEventListener('click',e=>{const L=S.ex.lab;if(!L)return;
+  if(e.target.id==='labopen'){L.open=true;renderLab()}
+  if(e.target.id==='labreset'){L.cur={b:L.base.b,h:L.base.h,L:L.base.L,e:L.base.e};$('lab').dataset.k='';renderLab()}});
+$('flow').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){const q=$('q'+b.dataset.stage);q&&q.scrollIntoView({behavior:'smooth',block:'start'})}});
 const focusNext=()=>{const nx=S.st.findIndex(s=>!s.ok&&!s.shown);const el=nx>=0&&$('in'+nx);if(el)el.focus()};
 $('qs').addEventListener('submit',e=>{
   e.preventDefault();const i=+e.target.dataset.i,t=S.st[i],q=S.ex.steps[i],raw=$('in'+i).value,v=parse(raw);
@@ -477,6 +635,7 @@ $('qs').addEventListener('click',e=>{
   const h=e.target.closest('[data-h]'),s=e.target.closest('[data-s]'),c=e.target.closest('[data-c]');
   if(c){const [i,j]=c.dataset.c.split(':').map(Number),t=S.st[i];if(t.ok||t.shown)return;t.tries++;t.pickd=j;if(j===S.ex.steps[i].ans)award(t);renderQs();renderScore();if(t.ok)focusNext();return}
   if(h){const t=S.st[+h.dataset.h];t.hint=!t.hint;renderQs()}
+  const w=e.target.closest('[data-w]');if(w){const t=S.st[+w.dataset.w];t.why=!t.why;renderQs()}
   if(s){const i=+s.dataset.s,t=S.st[i],q=S.ex.steps[i];
     if(!t.ok&&!t.shown){t.shown=true;t.open=true;S.score.tot++;if(!q.choice)t.val=n(q.ans,3)}else t.open=!t.open;renderQs();renderScore()}
 });
@@ -484,7 +643,7 @@ $('end').addEventListener('click',e=>{if(e.target.id==='next'){newEx();window.sc
 const ro=new ResizeObserver(()=>drawFig());ro.observe($('fig'));
 
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.ex&&d.ex.proj){S=d;render()}else{S.score.ex=0;newEx()}};
+const start=d=>{if(d&&d.ex&&d.ex.id){S=d;render()}else{S.score.ex=0;newEx()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
