@@ -119,6 +119,49 @@ details.dos summary,details.log summary{cursor:pointer;font-weight:700;min-heigh
 @keyframes hop{to{transform:translateY(-10px)}}
 .rise{animation:rise .35s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* titre + intro */
+.title{position:relative;min-height:100vh;background:#0b1020;overflow:hidden;padding-bottom:28px}
+.tscene{position:relative;height:min(64vh,600px)}
+.tscene svg{width:100%;height:100%}
+.tcard{position:relative;margin:-56px auto 0;width:calc(100% - 32px);max-width:640px;background:var(--card);border:3px solid #15140f;border-radius:10px;padding:20px 22px;box-shadow:8px 8px 0 #ffd31a}
+.tcard h1{font-size:clamp(48px,8vw,84px)}
+.tcard p{margin:8px 0 14px}
+.kick{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;color:var(--wood2);margin:0!important}
+.bigb{min-height:52px;font-size:18px;padding:0 22px}
+.center{justify-content:center}
+.introw{padding-block:20px;max-width:900px}
+.iscene{margin-bottom:12px}
+.dlg.nar{grid-template-columns:minmax(0,1fr);background:#15140f;color:#f6f4ef;border-color:#15140f;font-size:18px}
+.dlg.nar .pri{background:#ffd31a;color:#15140f;border-color:#ffd31a}
+.choices{display:grid;gap:8px;margin-top:6px}
+.choices .ch{text-align:left;height:auto;min-height:44px;padding:8px 14px;border-width:2px;border-color:var(--ink);font-weight:500}
+.choices .ch:hover{background:color-mix(in srgb,var(--helm) 35%,var(--card))}
+.badgecard{max-width:520px;margin:30px auto 16px;border:3px solid #15140f;border-radius:14px;background:var(--card);overflow:hidden;box-shadow:8px 8px 0 var(--wood)}
+.bhead{background:#15140f;color:#ffd31a;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;padding:10px 16px;letter-spacing:.02em}
+.bbody{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:18px}
+.bav svg{width:120px;height:120px}
+.bbody label,.gl{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+.bbody input{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:4px;padding:6px 12px;font-size:18px;background:var(--bg)}
+.brole{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;margin:10px 0}
+.brole small{font-family:"Hanken Grotesk",sans-serif;font-size:14px;font-weight:400;color:var(--mut)}
+.swatch{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid #15140f}
+.sw.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px #15140f}
+@media(max-width:520px){.bbody{grid-template-columns:minmax(0,1fr)}.bav{justify-self:center}}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.call{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:14px;box-shadow:5px 5px 0 #2f9be0}
+.call svg{width:64px;height:64px}
+.call b{font-family:"Barlow Condensed",sans-serif;font-size:22px;display:block;line-height:1}
+.call small{color:var(--mut);font-size:14px}
+.call p{margin:6px 0 10px;font-style:italic}
+.ring{animation:ring 1s ease-in-out infinite;transform-origin:400px 200px}
+@keyframes ring{0%,40%,100%{transform:rotate(0)}10%,30%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:#ffd31a;color:#15140f;border:2px solid #15140f;border-radius:6px;padding:8px 12px;font-weight:700;font-size:15px}
+.qt{margin:0;font-weight:700;font-size:18px}
+.rules{margin:6px 0 0;padding-left:22px}
+.rules li{margin:4px 0}
+.rules li.off{color:var(--mut);font-style:italic}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
 @media(prefers-reduced-motion:reduce){.flake,.hop,.rise{animation:none}}
 </style>
 </head>
@@ -178,10 +221,12 @@ const sumC=c=>c.reduce((a,l)=>a+l[1],0);
 /* ---------- scenarios ---------- */
 function finish(sc){
   const {m,b,h,L}=sc,Lm=L*1e3;
-  sc.ppv=GAM*b*h*1e-6;sc.g=sc.gBase+(sc.pp?sc.ppv:0);
+  sc.ppv=(sc.gam||GAM)*b*h*1e-6;sc.g=sc.gBase+(sc.pp?sc.ppv:0);
   sc.pu=1.35*sc.g+1.5*sc.v;sc.pser=sc.g+sc.v;
   sc.M=sc.pu*L*L/8;sc.V=sc.pu*L/2;sc.W=b*h*h/6;sc.I=b*h**3/12;
-  sc.sig=sc.M*1e6/sc.W;sc.kh=khf(m,h);sc.fmd=sc.kmod*sc.kh*m.fm/m.gM;sc.r1=sc.sig/sc.fmd;
+  sc.sig=sc.M*1e6/sc.W;sc.kh=khf(m,h);sc.fmd=sc.kmod*sc.kh*(sc.ksys||1)*m.fm/m.gM;
+  if(sc.E005){sc.lef=.9*Lm+2*h;sc.scrit=.78*b*b*sc.E005/(h*sc.lef);sc.lam=Math.sqrt(m.fm/sc.scrit);sc.kcrit=sc.lam<=.75?1:sc.lam<=1.4?1.56-.75*sc.lam:1/sc.lam**2}else sc.kcrit=1;
+  sc.r1=sc.sig/(sc.kcrit*sc.fmd);
   sc.tau=1.5*sc.V*1e3/(KCR*b*h);sc.fvd=sc.kmod*m.fv/m.gM;sc.r2=sc.tau/sc.fvd;
   sc.wG=5*sc.g*Lm**4/(384*m.E*sc.I);sc.wV=5*sc.v*Lm**4/(384*m.E*sc.I);
   sc.wfin=sc.wG*(1+sc.kdef)+sc.wV*(1+sc.psi2*sc.kdef);sc.l300=Lm/300;sc.l200=Lm/200;
@@ -328,170 +373,247 @@ function labCalc(base,o){const t={...base,...o};t.gBase=isP(t)?t.Gr*t.e/t.cos:t.
 
 /* ================= JEU ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+MATS.C18={n:'C18',fm:18,fv:3.4,E:9000,gM:1.3,lc:false};
+const WOOD={C18:{rho:380,E005:6000},C24:{rho:420,E005:7400}};
+const HELMS=['#ffffff','#ffd31a','#ff8a1f','#2f9be0','#e0457b','#3fb36b'];
 const CAST={
-  marc:{n:'Marc',r:'chef d’atelier',helm:'#ffd31a',shirt:'#2f5d8a',skin:'#e0ac7e'},
-  lina:{n:'Lina',r:'apprentie',helm:'#ff8a1f',shirt:'#6b3fa0',skin:'#8d5a3b'},
-  sophie:{n:'Sophie Martin',r:'cliente',hair:'#3b2a1e',shirt:'#c43d5a',skin:'#f1c8a5'},
-  paul:{n:'Paul Roux',r:'client',hair:'#9a9a9a',shirt:'#2d7a4a',skin:'#e8b894'},
-  moi:{n:'Toi',r:'technicien·ne BTS',helm:'#ffffff',shirt:'#c98a4b',skin:'#d9a27a'}
+  marc:{n:'Marc',r:'chef d’atelier, 30 ans de chantier',helm:'#ffd31a',shirt:'#2f5d8a',skin:'#e0ac7e',mug:1},
+  lina:{n:'Lina',r:'apprentie, 1ʳᵉ année',helm:'#ff8a1f',shirt:'#6b3fa0',skin:'#8d5a3b'},
+  sophie:{n:'Sophie Martin',r:'cliente, Blois',hair:'#3b2a1e',shirt:'#c43d5a',skin:'#f1c8a5'},
+  paul:{n:'Paul Roux',r:'client, Gap',hair:'#9a9a9a',shirt:'#2d7a4a',skin:'#e8b894'},
+  moi:{n:'Toi',r:'chef d’études (par intérim)',helm:'#ffffff',shirt:'#c98a4b',skin:'#d9a27a'}
 };
-function avatar(k){const c=CAST[k];return`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${c.shirt}" opacity=".18"/><path d="M10 64c2-14 10-20 22-20s20 6 22 20z" fill="${c.shirt}"/><circle cx="32" cy="28" r="13" fill="${c.skin}"/><circle cx="27" cy="28" r="1.6" fill="#222"/><circle cx="37" cy="28" r="1.6" fill="#222"/><path d="M27 34q5 4 10 0" stroke="#222" stroke-width="1.6" fill="none"/>${c.helm?`<path d="M17 25a15 14 0 0 1 30 0z" fill="${c.helm}" stroke="#222" stroke-width="1.2"/><rect x="14" y="23.5" width="36" height="4" rx="2" fill="${c.helm}" stroke="#222" stroke-width="1.2"/>`:`<path d="M18 27c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7z" fill="${c.hair}"/>`}</svg>`}
+function avatar(k){const c=CAST[k];return`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${c.shirt}" opacity=".18"/><path d="M10 64c2-14 10-20 22-20s20 6 22 20z" fill="${c.shirt}"/><circle cx="32" cy="28" r="13" fill="${c.skin}"/><circle cx="27" cy="28" r="1.6" fill="#222"/><circle cx="37" cy="28" r="1.6" fill="#222"/><path d="M27 34q5 4 10 0" stroke="#222" stroke-width="1.6" fill="none"/>${c.helm?`<path d="M17 25a15 14 0 0 1 30 0z" fill="${c.helm}" stroke="#222" stroke-width="1.2"/><rect x="14" y="23.5" width="36" height="4" rx="2" fill="${c.helm}" stroke="#222" stroke-width="1.2"/>`:`<path d="M18 27c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7z" fill="${c.hair}"/>`}${c.mug?`<rect x="44" y="46" width="11" height="13" rx="2" fill="#fff" stroke="#222"/><path d="M55 49q5 1 0 7" stroke="#222" fill="none"/><path d="M47 43q2-3 0-5M51 43q2-3 0-5" stroke="#999" fill="none"/>`:''}</svg>`}
 
-/* ---------- missions ---------- */
-function makeA(){let sc;for(let t=0;t<120;t++){const P=FLOORS[0],comp=floorComp(P),[b,h]=pick(SECS.C24);
-  sc={type:'solive',P,comp,m:MATS.C24,b,h,L:pick([3.5,3.75,4,4.25,4.5,4.75]),e:pick([.4,.5,.6]),G:sumC(comp),Qk:P.Qk,pp:true,kmod:.8,psi2:.3,cs:1,kdef:.6,vn:'q',VN:'Q'};
-  sc.gBase=sc.G*sc.e;sc.v=sc.Qk*sc.e;finish(sc);if(okDef(sc))break}return sc}
+/* ---------- mission A : composition façon cours (masses volumiques) ---------- */
+function compBlois(){
+  const L=[];
+  L.push(pick([{n:'Parquet flottant',d:'12 kg/m²',kg:12,f:'12 kg/m²'},{n:'Parquet massif chêne 20 mm',d:'700 kg/m³',kg:14,f:'700 × 0,020'}]));
+  const t=pick([15,18,22]);L.push({n:`Panneau OSB3 ${t} mm`,d:'660 kg/m³',kg:660*t/1000,f:`660 × ${n(t/1000,3)}`});
+  if(Math.random()<.5)L.push({n:'Plaques fibres-gypse 2 × 10 mm',d:'1 150 kg/m³',kg:23,f:'1 150 × 0,020'});
+  L.push({n:'Laine de roche 100 mm',d:'40 kg/m³',kg:4,f:'40 × 0,100'});
+  L.push({n:'Plafond BA13 sur fourrures',d:'10 kg/m²',kg:10,f:'10 kg/m²'});
+  return L;
+}
+function makeA(){let sc;for(let t=0;t<200;t++){
+  const P={nom:'Rénovation d’une longère',lieu:'Blois (41)',piece:'plancher du grenier aménagé en chambre',cat:'habitation (catégorie A)',Qk:1.5},cl=pick(['C18','C24']),compA=compBlois(),[b,h]=pick(SECS.C24);
+  sc={type:'solive',P,compA,comp:compA.map(c=>[c.n,c.kg/100]),m:MATS[cl],cl,b,h,L:pick([3.6,3.8,4,4.2,4.4,4.6]),e:pick([.4,.46,.5,.6]),Qk:1.5,pp:true,kmod:.8,psi2:.3,cs:1,kdef:.6,vn:'q',VN:'Q',ksys:1.1,gam:WOOD[cl].rho/100,E005:WOOD[cl].E005,rho:WOOD[cl].rho};
+  sc.G=sumC(sc.comp);sc.gBase=sc.G*sc.e;sc.v=sc.Qk*sc.e;finish(sc);if(okDef(sc)&&sc.kcrit>.7)break}return sc}
 function makeB(){let sc;for(let t=0;t<160;t++){const P=ROOFS[1],comp=roofComp(P),mk=pick(['GL24h','GL28h']),[b,h]=pick(SECS.LC),al=pick([35,40]);
   sc={type:'panne',P,comp,m:MATS[mk],b,h,L:pick([4.5,5,5.5,6]),e:pick([1.5,1.75,2,2.25]),al,Gr:sumC(comp),pp:true,kmod:.9,psi2:0,cs:1,kdef:.6,vn:'s',VN:'S'};
   sc.sk0=SK0[P.zone];sc.dsk=dsk(P.alt);sc.sk=sc.sk0+sc.dsk;sc.mu=mu1(al);sc.S=sc.mu*sc.sk;sc.cos=Math.cos(al*Math.PI/180);sc.gBase=sc.Gr*sc.e/sc.cos;sc.v=sc.S*sc.e;finish(sc);if(okDef(sc))break}return sc}
+
+/* questions propres à la mission A (méthode du cours) */
+const XA={
+  Gsum:sc=>Q('Charge permanente surfacique G','Poids du complexe de plancher, hors solives, avec g = 10 m/s².','kN/m²',sc.G,'Pour chaque couche : masse volumique × épaisseur (en m) donne des kg/m². Puis × 10 / 1000 pour passer en kN/m². Les couches données en kg/m² se convertissent directement.',[...sc.compA.map(c=>`${c.n} : ${c.f.includes('kg')?'':c.f+' = '}${n(c.kg,2)} kg/m² → × 10 / 1000 = ${n(c.kg/100,3)} kN/m²`),`G = <b>${n(sc.G,3)} kN/m²</b>`]),
+  pp:sc=>Q('Poids propre de la solive g_{pp}','Poids linéique de la solive '+sc.cl+' ('+sc.rho+' kg/m³).','kN/m',sc.ppv,'g_pp = ρ × 10 / 1000 × b × h, avec b et h en mètres.',[`g_pp = ${sc.rho} × 10 / 1000 × ${n(sc.b/1e3,3)} × ${n(sc.h/1e3,3)} = <b>${n(sc.ppv,3)} kN/m</b>`]),
+  ca1:sc=>Q('Combinaison Ca1','Ca1 = γ_G × G, avec les seules charges permanentes.','kN/m',1.35*sc.g,'γ_G = 1,35, appliqué à la charge permanente linéique g.',[`Ca1 = 1,35 × ${n(sc.g,3)} = <b>${n(1.35*sc.g,3)} kN/m</b>`]),
+  pu:sc=>Q('Combinaison Ca2','Ca2 = γ_G × G + γ_Q × Q.','kN/m',sc.pu,'γ_G = 1,35 et γ_Q = 1,50.',[`Ca2 = 1,35 × ${n(sc.g,3)} + 1,50 × ${n(sc.v,3)} = <b>${n(sc.pu,3)} kN/m</b>`]),
+  dim:sc=>C('Combinaison dimensionnante','Laquelle retient-on pour calculer M_{f,y} ?',['Ca1','Ca2'],1,'On garde la combinaison qui donne la plus grande charge.',[`Ca2 = ${n(sc.pu,3)} kN/m > Ca1 = ${n(1.35*sc.g,3)} kN/m : <b>Ca2</b> est dimensionnante, comme très souvent.`]),
+  ksys:sc=>C('Coefficient k_{sys}','Effet système du solivage.',['1,00','1,10'],1,'k_sys = 1,10 si au moins 4 éléments parallèles, entraxe ≤ 1,20 m, reliés par un platelage qui répartit les charges.',[`Solivage à ${n(sc.e)} m d’entraxe, plus de 4 solives, panneau OSB cloué : <b>k_sys = 1,10</b>.`]),
+  fmd:sc=>Q('Résistance de calcul f_{m,d}','f_{m,d} = f_{m,k} × k_mod / γ_M × k_sys × k_h.','MPa',sc.fmd,'Prenez f_{m,k} du bois '+sc.cl+', k_mod = 0,8, γ_M = 1,3, k_sys = 1,10 et le k_h trouvé.',[`f_{m,d} = ${sc.m.fm} × 0,8 / 1,3 × 1,10 × ${n(sc.kh,3)} = <b>${n(sc.fmd)} MPa</b>`]),
+  scrit:sc=>Q('Contrainte critique σ_{m,crit}','Déversement : σ_{m,crit} = 0,78 × b² × E_{0,05} / (h × l_{ef}), avec l_{ef} = 0,9 × L + 2h.','MPa',sc.scrit,`Charge répartie posée sur la face comprimée : l_ef = 0,9 × L + 2h. E_{0,05} = ${n(sc.E005,0)} MPa pour le ${sc.cl}. Tout en mm.`,[`l_ef = 0,9 × ${n(sc.L*1e3,0)} + 2 × ${sc.h} = ${n(sc.lef,0)} mm`,`σ_{m,crit} = 0,78 × ${sc.b}² × ${n(sc.E005,0)} / (${sc.h} × ${n(sc.lef,0)}) = <b>${n(sc.scrit,1)} MPa</b>`]),
+  lam:sc=>Q('Élancement relatif λ_{rel,m}','λ_{rel,m} = √(f_{m,k} / σ_{m,crit}).','',sc.lam,'Racine carrée du rapport entre la résistance caractéristique et la contrainte critique.',[`λ_{rel,m} = √(${sc.m.fm} / ${n(sc.scrit,1)}) = <b>${n(sc.lam,3)}</b>`]),
+  kcrit:sc=>Q('Coefficient k_{crit}','Coefficient de déversement.','',sc.kcrit,'λ ≤ 0,75 : k_crit = 1. Entre 0,75 et 1,40 : k_crit = 1,56 − 0,75 λ. Au-delà : 1/λ².',[sc.lam<=.75?`λ = ${n(sc.lam,3)} ≤ 0,75 : <b>k_crit = 1</b>`:`0,75 < λ = ${n(sc.lam,3)} ≤ 1,40 : k_crit = 1,56 − 0,75 × ${n(sc.lam,3)} = <b>${n(sc.kcrit,3)}</b>`]),
+  r1:sc=>Q('Taux de travail en flexion','σ_{m,d} / (k_crit × f_{m,d}) ≤ 1.','',sc.r1,'Divisez la contrainte par k_crit × f_{m,d}.',[`${n(sc.sig)} / (${n(sc.kcrit,3)} × ${n(sc.fmd)}) = <b>${n(sc.r1)}</b>`,sc.r1<=1?`≤ 1 : la solive travaille à ${n(sc.r1*100,0)} % de sa capacité.`:'> 1 : la flexion n’est pas vérifiée.'])
+};
+const WHYA={
+  ca1:()=>`On écrit toutes les combinaisons possibles, puis on garde la pire. Ca1, c’est le plancher vide : seul le poids des matériaux. Elle peut gagner pour un matériau très lourd, rarement pour un plancher bois.`,
+  dim:()=>`Une seule combinaison sert à dimensionner : celle qui sollicite le plus la pièce. Se tromper de combinaison, c’est vérifier la solive un jour calme au lieu du jour de l’anniversaire.`,
+  ksys:()=>`Des solives reliées par un panneau s’entraident : si l’une est un peu plus faible (un nœud mal placé), ses voisines reprennent une partie de sa charge. L’Eurocode accorde alors 10 % de résistance en plus. Une poutre seule n’a pas ce bonus. Attention : des étrésillons seuls ne suffisent pas.`,
+  scrit:()=>`Une poutre haute et fine peut se coucher sur le côté et vriller avant de casser, comme une règle posée sur la tranche qu’on appuie au milieu : c’est le déversement. σ_m,crit est la contrainte à partir de laquelle ce risque apparaît.`,
+  lam:()=>`λ compare la résistance du bois au risque de déversement. Petit λ : la poutre casserait avant de vriller, pas de souci. Grand λ : elle vrillerait d’abord.`,
+  kcrit:()=>`k_crit réduit la résistance si la poutre risque de déverser. En pratique, un panneau OSB bien cloué sur la face comprimée bloque ce mouvement ; ici on fait le calcul complet, comme en cours, pour vérifier.`
+};
+
+/* ---------- missions ---------- */
+const RULES=['Ne jamais promettre avant d’avoir calculé.','Une solive ne porte que sa bande : l’entraxe.','Le pire jour existe : on le calcule.','Le moment est maximal au milieu, la réaction aux appuis.','Toujours comparer à la résistance de calcul, jamais à celle du labo.','Une poutre fine peut vriller avant de casser.','Le bois a de la mémoire : il flue.','La bonne section est la moins chère qui passe tout.'];
 const MISSIONS={
-  A:{titre:'Le plancher des Martin',lieu:'Rennes (35)',pitch:'Maison ossature bois R+1 : vérifie les solives du plancher de la chambre, puis commande le bois.',client:'sophie',make:makeA,price:650,nPieces:sc=>Math.ceil(5/sc.e)+1,piece:'solive',
+  A:{titre:'La chambre des jumeaux',lieu:'Blois (41)',call:'« On transforme le grenier en chambre pour les jumeaux… et ils sautent partout ! Le plancher va tenir ? »',client:'sophie',make:makeA,X:XA,W:WHYA,price:650,nPieces:sc=>Math.ceil(5/sc.e)+1,piece:'solive',
     chaps:(sc,N)=>[
-      {t:'Visite du chantier',k:['Gsum','pp'],intro:[['marc',`Salut ${N} ! Bienvenue aux Charpentes du Vallon. La famille Martin fait construire une maison à ossature bois à Rennes. Ta mission : vérifier les solives du plancher de l’étage, des charges jusqu’à la commande du bois.`],['sophie',`Bonjour ! Au-dessus du séjour, ce sera notre chambre, avec ${sc.comp[0][0].toLowerCase()}. Ça va tenir, hein ?`],['marc','Promis, on va le prouver par le calcul. Première étape : savoir ce que pèse le plancher. Tout est dans le dossier du projet.']],outro:[['marc','On sait ce que pèse le plancher, et la solive elle-même. Les solives sont posées !']]},
-      {t:'La bande de chargement',k:['g','v'],intro:[['lina','Marc, chaque solive porte tout le plancher ?'],['marc',`Non, Lina : chacune porte une bande de ${n(sc.e)} m de large, l’entraxe. ${N}, calcule ce que reçoit une solive, en permanent et en exploitation.`]],outro:[['sophie','Et quand on recevra des amis pour un anniversaire, vous avez compté ?'],['marc','C’est exactement la charge q, madame. Le plancher est fermé, on monte l’étage.']]},
-      {t:'Le pire jour possible',k:['pu'],intro:[['marc','À l’ELU, on imagine la pire journée : tout est un peu plus lourd que prévu. On veut être sûr que rien ne casse.']],outro:[['marc','Voilà la charge de calcul. Les murs de l’étage sont levés.']]},
-      {t:'Les efforts dans la solive',k:['M','R'],intro:[['lina','Comment on sait où la solive risque de casser ?'],['marc','Avec le moment fléchissant, maximal au milieu. Et la réaction nous dit ce que la solive pousse sur les murs.']],outro:[['marc','La charpente du toit est posée. On attaque la résistance.']]},
-      {t:'Est-ce que ça casse ?',k:['W','sig','kmod','fmd','r1','tau','fvd','r2','okELU'],intro:[['marc',`${N}, la question qui compte pour la sécurité : la solive ${sc.b} × ${sc.h} résiste-t-elle ? On compare la contrainte à la résistance du bois C24.`]],outro:[['marc','Résistance vérifiée. La couverture est posée.']]},
-      {t:'Est-ce que ça plie trop ?',k:['cs','I','wG','wV','l300','wfin','okELS'],intro:[['sophie','Chez ma sœur, le plancher bouge quand on marche et le carrelage a fissuré…'],['marc','C’est un problème de flèche, madame. Le bois peut résister et quand même trop plier. Et il continue à fléchir avec les années : c’est le fluage.']],outro:[['marc','Les fenêtres sont posées, la maison prend forme.']]},
-      {t:'La commande à la scierie',k:['best'],intro:[['marc','Dernière étape : quelle section on commande ? La moins chère qui passe toutes les vérifications.'],['lina','Et si on se trompe ?'],['marc','Trop petite, le plancher fissure. Trop grosse, on jette de l’argent. À toi de choisir, c’est ta signature sur la note de calcul.']],outro:[]}
+      {t:'La longère',k:['Gsum','pp'],intro:[['sophie',`Bonjour ! Alors voilà : on aménage le grenier de notre longère en chambre pour les jumeaux. Parquet, OSB, isolant, plafond en plaque de plâtre. Ils ont 8 ans et ils sautent sur tout ce qui bouge.`],{choice:[['« Ça va tenir, promis ! »',[['marc','Règle d’or n°1, '+N+' : on ne promet jamais avant d’avoir calculé. Jamais.'],['sophie','Ah. Vous me rassurez à moitié, là.']]],['« Je calcule et je vous dis. »',[['marc','Voilà. Ça, c’est une réponse de chef d’études.'],['sophie','Parfait, je vous laisse travailler !']]],['« Ils sautent haut comment ? »',[['sophie','Assez pour décrocher le lustre de la cuisine…'],['marc','La norme compte 150 daN/m² en habitation, madame. Elle a déjà prévu les jumeaux.']]]]},['marc',`On commence par peser ce plancher couche par couche, comme en cours : masse volumique × épaisseur, et g = 10.`]],rule:0},
+      {t:'Chacun sa bande',k:['g','v'],intro:[['lina','Marc, une solive porte tout le plancher, non ?'],['marc',`Non, Lina. Chacune porte une bande de ${n(sc.e)} m, l’entraxe. Le reste, c’est le problème de ses voisines.`]],rule:1},
+      {t:'Le jour de l’anniversaire',k:['ca1','pu','dim'],intro:[['sophie','Le 14 juin, c’est l’anniversaire des jumeaux. Quinze enfants dans la chambre.'],['marc','Voilà notre pire jour. On écrit les combinaisons Ca1 et Ca2 et on garde la plus défavorable.']],rule:2},
+      {t:'Là où ça force',k:['M','R'],intro:[['lina','On sait où la solive risque de casser ?'],['marc','Au milieu, là où le moment fléchissant M<sub>f,y</sub> est maximal. Et la réaction nous dit ce qu’elle pousse sur le mur.']],rule:3},
+      {t:'Est-ce que ça casse ?',k:['W','sig','kmod','ksys','kh','fmd'],intro:[['marc',`Le moment de vérité : on compare la contrainte σ<sub>m,d</sub> à la résistance de calcul du ${sc.cl}, avec tous les coefficients.`],{choice:[['« C’est quoi ce k_sys ? »',[['marc','Les solives s’entraident grâce au panneau. Tu vas voir, c’est un petit bonus.']]],['« On peut sauter les coefficients ? »',[['marc','Tu peux. Et moi je peux sauter ta prime. On les fait.'],['lina','Aïe.']]]]}],rule:4},
+      {t:'Et si elle vrillait ?',k:['scrit','lam','kcrit','r1','tau','fvd','r2','okELU'],intro:[['lina','Une solive, ça peut se tordre sur le côté ?'],['marc',`Une poutre haute et fine, oui : c’est le déversement. On le vérifie avec σ<sub>m,crit</sub>, puis on finit par le cisaillement aux appuis.`]],rule:5},
+      {t:'Le plancher qui danse',k:['cs','I','wG','wV','l300','wfin','okELS'],intro:[['sophie','Chez ma sœur, quand quelqu’un marche, les verres tremblent dans le buffet…'],['marc','Problème de flèche. Le bois peut résister et quand même trop plier. Et avec les années, il continue à fléchir. Souvent, c’est l’ELS qui décide.']],rule:6},
+      {t:'Coup de fil à la scierie',k:['best'],intro:[['marc','Dernière étape. Je dois appeler la scierie avant midi : quelle section on commande ?'],['lina','Et si on se trompe ?'],['marc','Trop petite : fissures et coup de fil furieux de madame Martin. Trop grosse : coup de fil furieux du patron. Choisis bien.']],rule:7}
     ]},
-  B:{titre:'Le toit du chalet sous la neige',lieu:'Gap (05)',pitch:'Chalet à 735 m d’altitude : calcule la neige, vérifie une panne en lamellé-collé, puis commande les pannes.',client:'paul',make:makeB,price:1100,nPieces:()=>6,piece:'panne',
+  B:{titre:'Le chalet sous la neige',lieu:'Gap (05)',call:'« Il est tombé 80 cm de neige cette nuit chez le voisin. Mon futur chalet, il va tenir ? »',client:'paul',make:makeB,X:{},W:{},price:1100,nPieces:()=>6,piece:'panne',
     chaps:(sc,N)=>[
-      {t:'Montée au chalet',k:['Gsum'],intro:[['marc',`${N}, on part à Gap ! La famille Roux fait construire un chalet à ${sc.P.alt} m d’altitude, avec des chambres sous le toit.`],['paul','On veut des ardoises, comme les maisons du village. Et surtout un toit qui ne bouge pas l’hiver !'],['marc','Commençons par le poids de la toiture, couche par couche.']],outro:[['marc','Les fermes sont levées.']]},
-      {t:'La neige de Gap',k:['sk','mu','S'],intro:[['paul','L’hiver dernier, on a eu presque un mètre de neige au village !'],['marc',`Justement. La neige va peser lourd : on la calcule avec l’Eurocode 1, région ${sc.P.zone}, en tenant compte de l’altitude et de la pente de ${sc.al}°.`]],outro:[['lina','Je n’aurais jamais cru que la neige pesait autant !']]},
-      {t:'La bande de toiture',k:['pp','g','v','pu'],intro:[['marc',`Chaque panne porte une bande de toit de ${n(sc.e)} m mesurée en plan. Attention : la couverture est donnée par m² de rampant, la neige en projection horizontale.`]],outro:[['marc','Les pannes sont en place.']]},
-      {t:'Le bois et le temps',k:['duree','cs','kmod'],intro:[['lina','Pourquoi on parle de durée ? Le bois, il résiste ou pas !'],['marc','Le bois résiste mieux à une charge courte qu’à une charge qui dure des années. Et l’humidité compte aussi.']],outro:[['marc','Les chevrons sont cloués.']]},
-      {t:'Les efforts dans la panne',k:['M','R'],intro:[['marc','La panne est une poutre sur deux appuis, entre deux fermes. Calcule le moment au milieu et la réaction sur les fermes.']],outro:[['marc','On pose l’écran sous-toiture.']]},
-      {t:'Est-ce que ça casse ?',k:['kh','sig','fmd','r1','tau','fvd','r2','okELU'],intro:[['marc',`Le lamellé-collé ${sc.m.n} ${sc.b} × ${sc.h} résiste-t-il sous la neige ? Petit bonus : le coefficient de hauteur k_h.`]],outro:[['marc','Les ardoises sont posées !']]},
-      {t:'La flèche sous la neige',k:['I','wG','wV','l300','wfin','okELS'],intro:[['paul','Et le plafond des chambres, il ne va pas fissurer ?'],['marc','C’est la vérification de flèche. Sous la neige, et avec le fluage des années.']],outro:[['marc','Les fenêtres de toit sont posées.']]},
-      {t:'Commande du lamellé-collé',k:['best'],intro:[['marc','Le lamellé-collé coûte cher : il faut la section la plus économique qui passe tout.'],['lina','Et si c’est trop juste, la neige…'],['marc','… fait le reste. Choisis bien, c’est ta signature.']],outro:[]}
+      {t:'Route de montagne',k:['Gsum'],intro:[['paul',`Bonjour ! Le chalet sera à ${sc.P.alt} m, au-dessus de Gap. Ardoises comme au village, chambres sous le toit. Et je veux dormir tranquille l’hiver.`],{choice:[['« Vous dormirez comme un loir. »',[['marc','Règle d’or n°1 : on ne promet rien avant le calcul, '+N+'.'],['paul','Ah, je préfère ça, en fait.']]],['« On commence par peser le toit. »',[['marc','Exactement. Couche par couche.']]]]}],rule:0},
+      {t:'La neige de Gap',k:['sk','mu','S'],intro:[['paul','L’an dernier on a eu presque un mètre au village !'],['marc',`La neige va peser lourd. Région ${sc.P.zone}, ${sc.P.alt} m d’altitude, pente de ${sc.al}° : on sort l’Eurocode 1-3.`]],rule:2},
+      {t:'La bande de toiture',k:['pp','g','v','pu'],intro:[['marc',`Chaque panne porte ${n(sc.e)} m de toit mesurés en plan. Piège classique : la couverture est par m² de rampant, la neige à plat.`]],rule:1},
+      {t:'Le bois et le temps',k:['duree','cs','kmod'],intro:[['lina','Pourquoi on parle de durée ? Le bois, il tient ou il tient pas !'],['marc','Il tient mieux une charge de trois jours qu’une charge de trente ans. Comme toi avec un sac de ciment.']],rule:6},
+      {t:'Là où ça force',k:['M','R'],intro:[['marc','La panne est une poutre sur deux appuis, entre deux fermes. Moment au milieu, réactions sur les fermes.']],rule:3},
+      {t:'Est-ce que ça casse ?',k:['kh','sig','fmd','r1','tau','fvd','r2','okELU'],intro:[['marc',`Le lamellé-collé ${sc.m.n} ${sc.b} × ${sc.h} tient-il sous la neige ? Les chevrons cloués dessus le maintiennent : pas de déversement ici, k<sub>crit</sub> = 1.`]],rule:4},
+      {t:'La flèche sous la neige',k:['I','wG','wV','l300','wfin','okELS'],intro:[['paul','Et le plafond des chambres, il ne va pas fissurer ?'],['marc','Vérification de flèche. Sous la neige, puis après des années de fluage.']],rule:6},
+      {t:'Commande du lamellé-collé',k:['best'],intro:[['marc','Le lamellé-collé coûte cher. La section la plus économique qui passe tout, s’il te plaît.'],['lina','Et si c’est trop juste, la neige…'],['marc','… fait le reste. À toi.']],rule:7}
     ]}
 };
 
 /* ---------- état ---------- */
-let GS={phase:'start',name:'',mid:null};
-const OKR=['Exact !','Parfait, c’est ça.','Bien joué.','Nickel, on continue.','Oui, tu as l’œil.','Impeccable.'];
-const KOR=['Hmm, pas tout à fait. Vérifie tes unités.','Presque… relis bien l’énoncé.','Non, essaie encore. Pense au dossier du projet.','Pas encore. Tu peux demander un indice.'];
+let GS={phase:'title',name:'',helm:'#ffd31a',ip:0,introDq:null,mid:null};
+const OKR=['Exact !','Parfait.','Bien joué.','Nickel, on continue.','Tu as l’œil.','Impeccable.','Lina, prends des notes.'];
+const KOR=['Hmm, pas tout à fait. Vérifie tes unités.','Presque… relis bien le dossier.','Non. Respire, recommence.','Pas encore. Un indice, peut-être ?'];
 function startMission(mid){
+  CAST.moi.helm=GS.helm;
   const M=MISSIONS[mid],sc=M.make(),N=esc(GS.name||'toi'),chaps=M.chaps(sc,N);
-  const steps=[];chaps.forEach((c,ci)=>c.k.forEach(k=>{const q=B[k](sc);q.ci=ci;try{q.why=WHY[k]?sub(WHY[k](sc)):''}catch(_){q.why=''}try{q.pic=PICK[k]?PIC[PICK[k]](sc):''}catch(_){q.pic=''}steps.push(q)}));
-  GS={phase:'play',name:GS.name,mid,sc,chaps:chaps.map(c=>({t:c.t,intro:c.intro,outro:c.outro})),steps,st:steps.map(()=>({tries:0,hint:false,why:false,shown:false,ok:false,done:false,val:'',pick:null,stars:0,react:null})),qi:0,built:0,tokens:6,dq:chaps[0].intro.slice(),outcome:null};
+  const steps=[];chaps.forEach((c,ci)=>c.k.forEach(k=>{const q={...(M.X[k]||B[k])(sc),k};q.ci=ci;const wf=M.W[k]||WHY[k];try{q.why=wf?sub(wf(sc)):''}catch(_){q.why=''}try{q.pic=PICK[k]?PIC[PICK[k]](sc):''}catch(_){q.pic=''}steps.push(q)}));
+  GS={phase:'play',name:GS.name,helm:GS.helm,mid,sc,chaps:chaps.map(c=>({t:c.t,intro:c.intro,rule:c.rule})),steps,st:steps.map(()=>({tries:0,hint:false,why:false,shown:false,ok:false,done:false,val:'',pick:null,stars:0,react:null})),qi:0,built:0,tokens:6,dq:chaps[0].intro.slice(),chapNext:0,outcome:null,rules:[],toast:null};
   render();window.scrollTo({top:0});
 }
 const totalStars=()=>GS.st.reduce((a,t)=>a+t.stars,0);
 
-/* ---------- scènes ---------- */
+/* ---------- scènes de chantier ---------- */
 function sceneA(built,end){
   const W=800,H=450;let g=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><g id="cl"><ellipse cx="0" cy="0" rx="34" ry="14" fill="#fff" opacity=".85"/><ellipse cx="24" cy="-8" rx="24" ry="14" fill="#fff" opacity=".85"/><ellipse cx="-22" cy="-4" rx="18" ry="10" fill="#fff" opacity=".85"/></g></defs>`;
   g+=`<rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="90" cy="70" r="32" fill="#ffd96a"/><use href="#cl" x="230" y="70"/><use href="#cl" x="520" y="48"/><use href="#cl" x="700" y="110"/>`;
   g+=`<rect y="392" width="${W}" height="58" fill="var(--ground)"/>`;
   if(!end){g+=`<g stroke="#e3a21a" stroke-width="3" fill="none"><path d="M688 392V60M712 392V60"/>${Array.from({length:11},(_,i)=>`<path d="M688 ${392-i*30}L712 ${362-i*30}"/>`).join('')}<path d="M600 60H790M600 60L700 30L790 60M640 60V140"/></g><rect x="632" y="140" width="16" height="10" fill="#555"/>`}
   g+=`<rect x="150" y="372" width="420" height="20" fill="var(--con)" stroke="#333"/>`;
-  const wall=(y1,y2)=>`<rect x="160" y="${y1}" width="18" height="${y2-y1}" fill="var(--wood)" stroke="#5a3a1a"/><rect x="542" y="${y1}" width="18" height="${y2-y1}" fill="var(--wood)" stroke="#5a3a1a"/>${[220,280,340,400,460].map(x=>`<rect x="${x}" y="${y1}" width="6" height="${y2-y1}" fill="var(--wood)" opacity=".55"/>`).join('')}`;
-  g+=wall(240,372);
+  g+=`<rect x="160" y="100" width="400" height="272" fill="#e9e1cf" stroke="#8a7a5a"/>${[175,215,255,295,335,375,415,455,495,535].map((x,i)=>`<rect x="${x}" y="${300+(i%3)*22}" width="30" height="12" fill="#d9cdb3"/>`).join('')}`;
   if(built>=1){for(let x=182;x<=530;x+=29){const on=Math.abs(x-356)<14;g+=`<rect x="${x}" y="226" width="12" height="18" fill="${on?'var(--wood)':'#e2b98a'}" stroke="${on?'#15140f':'#8a5a2a'}" stroke-width="${on?2:1}"/>`}
     if(built<6)g+=`<path d="M362 222V188" stroke="#15140f" stroke-width="2"/><rect x="300" y="166" width="124" height="24" rx="4" fill="var(--helm)" stroke="#15140f"/><text x="362" y="183" text-anchor="middle">ta solive</text>`}
   const sag=end==='small'||end==='giveup';
   if(built>=2)g+=sag?`<path d="M160 220Q360 246 560 220V226Q360 252 160 226Z" fill="#d8c3a0" stroke="var(--bad)" stroke-width="2"/><path d="M350 238l8 10-6 6 8 12" stroke="var(--bad)" stroke-width="3" fill="none"/>`:`<rect x="160" y="219" width="400" height="7" fill="#d8c3a0" stroke="#8a5a2a"/>`;
-  if(built>=3)g+=wall(100,219);
   if(built>=4)g+=`<path d="M130 102L360 22L590 102" fill="none" stroke="var(--wood)" stroke-width="10" stroke-linejoin="round"/><path d="M230 67V100M490 67V100M360 22V100" stroke="var(--wood)" stroke-width="6"/>`;
-  if(built>=5)g+=`<path d="M120 106L360 16L600 106" fill="none" stroke="#9c3b25" stroke-width="12" stroke-linejoin="round"/>`;
-  if(built>=6)g+=`<rect x="160" y="100" width="400" height="119" fill="#f3efe6" opacity=".9"/><rect x="160" y="245" width="400" height="127" fill="#f3efe6" opacity=".9"/>${[[200,130],[440,130],[200,280],[440,280]].map(([x,y])=>`<rect x="${x}" y="${y}" width="70" height="56" fill="#9fd3f2" stroke="#333" stroke-width="3"/>`).join('')}<rect x="330" y="300" width="50" height="72" fill="#7a4a24" stroke="#333"/>${[110,600,640].map(x=>`<circle cx="${x}" cy="378" r="18" fill="#3f8a3a"/>`).join('')}`;
-  if(built>=7){const ppl=[[250,'#c43d5a'],[300,'#2f5d8a'],[400,'#6b3fa0'],[450,'#2d7a4a']];g+=ppl.map(([x,c],i)=>`<g class="${sag?'':'hop'}" style="animation-delay:${i*.12}s"><rect x="${x-8}" y="${sag?186:182}" width="16" height="30" rx="6" fill="${c}"/><circle cx="${x}" cy="${sag?178:174}" r="8" fill="#e8b894"/></g>`).join('')}
-  if(end==='best'||end==='big')g+=`<text x="${W/2}" y="430" text-anchor="middle" font-size="20">Le plancher tient, la fête peut commencer !</text>`;
-  if(sag)g+=`<rect x="200" y="404" width="400" height="34" rx="6" fill="var(--bad)"/><text x="400" y="427" text-anchor="middle" fill="#fff" style="fill:#fff">Plancher trop souple : fissures au plafond</text>`;
+  if(built>=5)g+=`<path d="M120 106L360 16L600 106" fill="none" stroke="#3f4650" stroke-width="12" stroke-linejoin="round"/>`;
+  if(built>=6)g+=`${[[200,130],[440,130],[200,280],[440,280]].map(([x,y])=>`<rect x="${x}" y="${y}" width="70" height="56" fill="#9fd3f2" stroke="#333" stroke-width="3"/>`).join('')}<rect x="330" y="300" width="50" height="72" fill="#3a5f7a" stroke="#333"/>`;
+  if(built>=7)g+=[110,600,640].map(x=>`<circle cx="${x}" cy="378" r="18" fill="#3f8a3a"/>`).join('');
+  if(built>=8){const ppl=[[250,'#c43d5a',1],[300,'#2f5d8a',.75],[400,'#6b3fa0',.75],[450,'#2d7a4a',1]];g+=ppl.map(([x,c,s],i)=>`<g class="${sag?'':'hop'}" style="animation-delay:${i*.12}s"><rect x="${x-8*s}" y="${(sag?186:182)+30*(1-s)}" width="${16*s}" height="${30*s}" rx="6" fill="${c}"/><circle cx="${x}" cy="${(sag?178:174)+30*(1-s)}" r="${8*s}" fill="#e8b894"/></g>`).join('')}
+  if(end==='best'||end==='big')g+=`<rect x="190" y="404" width="420" height="34" rx="6" fill="#ffffffcc"/><text x="400" y="427" text-anchor="middle">Le plancher tient, l’anniversaire peut commencer !</text>`;
+  if(sag)g+=`<rect x="190" y="404" width="420" height="34" rx="6" fill="var(--bad)"/><text x="400" y="427" text-anchor="middle" style="fill:#fff">Plancher trop souple : fissures au plafond</text>`;
   return g;
 }
 function sceneB(built,end){
   const W=800,H=450;let g=`<defs><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><g id="fir"><path d="M0 -60L-22 0H22Z" fill="#2f5f3a"/><path d="M0 -84L-16 -36H16Z" fill="#3a7046"/><rect x="-3" y="0" width="6" height="10" fill="#5a3a1a"/></g></defs>`;
   g+=`<rect width="${W}" height="${H}" fill="url(#sk2)"/>`;
   g+=`<path d="M0 300L120 150L210 230L330 110L460 240L560 130L700 220L800 160V450H0Z" fill="#8aa0b8" opacity=".7"/><path d="M290 160L330 110L372 158L350 150L332 165L312 152Z" fill="#fff"/><path d="M522 170L560 130L600 172L578 162L560 176L540 164Z" fill="#fff"/>`;
-  g+=`<path d="M0 350L160 250L300 330L480 260L640 330L800 280V450H0Z" fill="#6f8aa3"/>`;
-  g+=`<rect y="390" width="${W}" height="60" fill="#eef4f8"/>`;
+  g+=`<path d="M0 350L160 250L300 330L480 260L640 330L800 280V450H0Z" fill="#6f8aa3"/><rect y="390" width="${W}" height="60" fill="#eef4f8"/>`;
   g+=[60,110,690,740,770].map((x,i)=>`<use href="#fir" x="${x}" y="${392-(i%2)*6}"/>`).join('');
   const L0=[210,262],R0=[590,262],T=[400,146],P=(t,s)=>[s<0?L0[0]+(T[0]-L0[0])*t:R0[0]-(R0[0]-T[0])*t,L0[1]-(L0[1]-T[1])*t];
   g+=`<rect x="230" y="262" width="340" height="128" fill="#b07a45" stroke="#5a3a1a"/>${Array.from({length:8},(_,i)=>`<path d="M230 ${270+i*16}H570" stroke="#7a4f27" stroke-width="2"/>`).join('')}`;
   if(built>=1)g+=`<path d="M${L0[0]} ${L0[1]}L${T[0]} ${T[1]}L${R0[0]} ${R0[1]}Z" fill="none" stroke="var(--wood)" stroke-width="8" stroke-linejoin="round"/><path d="M${T[0]} ${T[1]}V262M300 262L${T[0]} 200M500 262L${T[0]} 200" stroke="var(--wood)" stroke-width="5"/>`;
   const sag=end==='small'||end==='giveup';
   if(built>=3){for(const [t,s] of [[.08,-1],[.5,-1],[1,-1],[.5,1],[.08,1]]){const [x,y]=P(t,s),on=t===.5&&s<0;g+=`<rect x="${x-9}" y="${y-2}" width="18" height="24" fill="${on?(sag?'var(--bad)':'var(--wood)'):'#e2b98a'}" stroke="#15140f" stroke-width="${on?2:1}"/>`}
-    const [x,y]=P(.5,-1);g+=`<path d="M${x} ${y-4}L${x-60} ${y-44}" stroke="#15140f" stroke-width="2"/><rect x="${x-140}" y="${y-68}" width="110" height="24" rx="4" fill="var(--helm)" stroke="#15140f"/><text x="${x-85}" y="${y-51}" text-anchor="middle">ta panne</text>`}
+    if(built<8&&!end){const [x,y]=P(.5,-1);g+=`<path d="M${x} ${y-4}L${x-60} ${y-44}" stroke="#15140f" stroke-width="2"/><rect x="${x-140}" y="${y-68}" width="110" height="24" rx="4" fill="var(--helm)" stroke="#15140f"/><text x="${x-85}" y="${y-51}" text-anchor="middle">ta panne</text>`}}
   if(built>=4)g+=`<path d="M${L0[0]-14} ${L0[1]+8}L${T[0]} ${T[1]-8}L${R0[0]+14} ${R0[1]+8}" fill="none" stroke="#d9a466" stroke-width="5"/>`;
   if(built>=6)g+=`<path d="M${L0[0]-20} ${L0[1]+10}L${T[0]} ${T[1]-14}L${R0[0]+20} ${R0[1]+10}" fill="none" stroke="#3f4650" stroke-width="10" stroke-linejoin="round"/>`;
   if(built>=7)g+=`<rect x="270" y="300" width="56" height="50" fill="#9fd3f2" stroke="#333" stroke-width="3"/><rect x="474" y="300" width="56" height="50" fill="#9fd3f2" stroke="#333" stroke-width="3"/><rect x="372" y="200" width="56" height="44" fill="#9fd3f2" stroke="#333" stroke-width="3"/><rect x="380" y="324" width="40" height="66" fill="#6a3f1e" stroke="#333"/><rect x="470" y="160" width="22" height="50" fill="#777"/>`;
-  if(built>=8||end){g+=`<path d="M${L0[0]-22} ${L0[1]+2}L${T[0]} ${T[1]-26}L${R0[0]+22} ${R0[1]+2}L${R0[0]+22} ${R0[1]+8}L${T[0]} ${T[1]-16}L${L0[0]-22} ${L0[1]+8}Z" fill="#fff" stroke="#cfdbe4"/>`;
-    let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;g+=Array.from({length:46},(_,i)=>`<circle class="flake" cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*-60).toFixed(0)}" r="${(2+rnd()*3).toFixed(1)}" fill="#fff" style="animation-duration:${(4+rnd()*5).toFixed(1)}s;animation-delay:-${(rnd()*8).toFixed(1)}s"/>`).join('')}
+  if(built>=8||end){g+=`<path d="M${L0[0]-22} ${L0[1]+2}L${T[0]} ${T[1]-26}L${R0[0]+22} ${R0[1]+2}L${R0[0]+22} ${R0[1]+8}L${T[0]} ${T[1]-16}L${L0[0]-22} ${L0[1]+8}Z" fill="#fff" stroke="#cfdbe4"/>`;g+=flakes(46,7)}
   if(end==='best'||end==='big')g+=`<rect x="220" y="404" width="360" height="34" rx="6" fill="#ffffffcc"/><text x="400" y="427" text-anchor="middle">Le toit tient sous la neige !</text>`;
   if(sag)g+=`<rect x="190" y="404" width="420" height="34" rx="6" fill="var(--bad)"/><text x="400" y="427" text-anchor="middle" style="fill:#fff">Panne trop faible : flèche et risque de rupture</text>`;
   return g;
 }
-const scene=(mid,b,e,fit)=>`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid ${fit||'slice'}" role="img" aria-label="Le chantier">${mid==='A'?sceneA(b,e):sceneB(b,e)}</svg>`;
+function flakes(nb,seed,x0=0,w=800){let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;return Array.from({length:nb},()=>`<circle class="flake" cx="${(x0+rnd()*w).toFixed(0)}" cy="${(rnd()*-60).toFixed(0)}" r="${(2+rnd()*3).toFixed(1)}" fill="#fff" style="animation-duration:${(4+rnd()*5).toFixed(1)}s;animation-delay:-${(rnd()*8).toFixed(1)}s"/>`).join('')}
+const svgw=(body,fit)=>`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid ${fit||'slice'}" role="img">${body}</svg>`;
+const scene=(mid,b,e,fit)=>svgw(mid==='A'?sceneA(b,e):sceneB(b,e),fit);
 
-/* ---------- rendu ---------- */
-function vStart(){
-  return`<div class="start"><div class="wrap">
-  <div class="hero">${scene('A',7,null,'meet')}</div>
-  <div class="intro">
-    <div><h1>Le Chantier</h1><p>Tu viens d’être embauché·e au bureau d’études d’une entreprise de charpente. Avec Marc, ton chef d’atelier, et Lina, l’apprentie, tu vas mener une étude complète de A à Z : composition, charges, combinaisons, sollicitations, résistance, flèche, puis la commande du bois. À chaque chapitre, le bâtiment avance.</p>
-    <p class="note">Étoiles : 3 si tu trouves du premier coup, 2 avec un indice ou au 2ᵉ essai, 1 ensuite, 0 si tu regardes la correction. Tu as 6 indices par mission.</p>
-    <div class="namebox"><label for="pname">Ton prénom</label><input id="pname" maxlength="20" autocomplete="given-name" value="${esc(GS.name)}" placeholder="Par exemple : Camille"></div></div>
-    <div><h2>Choisis ta mission</h2><div class="missions">${Object.entries(MISSIONS).map(([k,m])=>`<button class="mis" data-m="${k}">${scene(k,k==='A'?7:8)}<span><b>${m.titre}</b>${m.lieu} · ${m.pitch}</span></button>`).join('')}</div></div>
-  </div></div></div>`;
+/* ---------- scènes d’introduction ---------- */
+function sceneTV(){
+  return`<rect width="800" height="450" fill="#0b1020"/><rect y="330" width="800" height="120" fill="#141a2e"/>
+  <rect x="150" y="40" width="500" height="290" rx="14" fill="#1c1f26" stroke="#000" stroke-width="6"/><svg x="170" y="58" width="460" height="230" viewBox="0 0 460 230" overflow="hidden"><rect width="460" height="230" fill="#2a3a55"/>
+  <path d="M0 162L90 92L160 142L250 72L350 132L460 82V230H0Z" fill="#41567a"/>${flakes(30,3,0,460)}
+  <rect x="60" y="142" width="340" height="88" fill="#6b4a32"/><path d="M50 146L160 92L230 178L300 92L410 146" fill="none" stroke="#c98a4b" stroke-width="10" stroke-linejoin="round"/><path d="M50 140L160 86L230 172L300 86L410 140" fill="none" stroke="#fff" stroke-width="6"/><path d="M230 178l-14 30M230 178l18 26" stroke="#fff" stroke-width="3"/>
+  <rect y="194" width="460" height="36" fill="#c2001c"/><text x="12" y="218" style="fill:#fff;font-weight:700">FLASH INFO · Une toiture cède sous la neige</text></svg>
+  <rect x="380" y="330" width="40" height="30" fill="#1c1f26"/><rect x="330" y="356" width="140" height="10" rx="5" fill="#1c1f26"/>
+  <path d="M40 450V390q0-30 50-30h70q50 0 50 30v60z" fill="#2b2f45"/><circle cx="125" cy="326" r="34" fill="#1b1e2e"/>
+  <rect x="150" y="40" width="500" height="290" rx="14" fill="#9fc3ff" opacity=".07"/>`;
+}
+function avatarG(k,x,y,s){return`<g transform="translate(${x} ${y}) scale(${s})">${avatar(k).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>`}
+function sceneAtelier(){
+  return`<rect width="800" height="450" fill="#e9dcc3"/><rect width="800" height="70" fill="#d8c7a6"/>${[0,1,2,3].map(i=>`<rect x="${60+i*190}" y="10" width="130" height="50" fill="#bfe3f5" stroke="#8a7a5a" stroke-width="4"/>`).join('')}
+  <rect y="360" width="800" height="90" fill="#9c8467"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="470" y="${250+i*18}" width="300" height="16" fill="${i%2?'#d9a466':'#c98a4b'}" stroke="#8a5a2a"/>`).join('')}
+  <rect x="40" y="250" width="300" height="20" fill="#7a5a3a"/><rect x="55" y="270" width="14" height="90" fill="#7a5a3a"/><rect x="310" y="270" width="14" height="90" fill="#7a5a3a"/>
+  <rect x="70" y="200" width="150" height="50" fill="#f6f2e8" stroke="#555"/><path d="M80 215h120M80 228h90M80 240h110" stroke="#99a"/>
+  <rect x="490" y="150" width="270" height="40" rx="4" fill="#15140f"/><text x="625" y="176" text-anchor="middle" style="fill:#ffd31a;font-weight:700">CHARPENTES DU VAL DE LOIRE</text>
+  ${avatarG('marc',300,150,3.2)}${avatarG('lina',180,250,1.7)}`;
+}
+function scenePhone(){
+  return`<rect width="800" height="450" fill="#e9dcc3"/><rect y="360" width="800" height="90" fill="#9c8467"/><rect x="70" y="300" width="660" height="20" fill="#7a5a3a"/>
+  <g class="ring"><rect x="330" y="80" width="140" height="240" rx="20" fill="#15140f"/><rect x="342" y="100" width="116" height="190" rx="8" fill="#2f9be0"/><circle cx="400" cy="160" r="26" fill="#fff"/><path d="M388 152q4 18 22 22l5-6-8-5-4 3q-6-3-8-8l3-4-5-8z" fill="#2f9be0"/><text x="400" y="222" text-anchor="middle" style="fill:#fff;font-weight:700">2 appels</text><text x="400" y="244" text-anchor="middle" style="fill:#fff">entrants</text></g>
+  <path d="M300 130q-20 40 0 80M278 110q-34 60 0 120M500 130q20 40 0 80M522 110q34 60 0 120" stroke="#15140f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+}
+
+/* ---------- vues ---------- */
+function vTitle(){
+  return`<div class="title"><div class="tscene">${svgw(sceneTV())}</div><div class="tcard rise"><p class="kick">RDM bois · BTS SCBH</p><h1>Le Chantier</h1><p>Hier soir, une toiture s’est effondrée sous la neige. Ce matin, deux clients appellent, inquiets. Et c’est toi qui vas devoir prouver, calcul à l’appui, que leurs bâtiments tiendront.</p><div class="tools"><button class="pri bigb" id="go">Commencer l’histoire</button><button class="sm" id="skipintro">Passer l’intro</button></div></div></div>`;
+}
+const INTRO=[
+  {sc:sceneTV,lines:[['nar','Mardi, 20 h 04. Quelque part en montagne, la toiture d’un gymnase vient de céder sous 60 cm de neige.'],['nar','Personne à l’intérieur. Cette fois.'],['nar','Le lendemain, 7 h 12. Ton téléphone vibre. C’est Marc, ton chef d’atelier.']]},
+  {sc:sceneAtelier,lines:[['marc','Salut ! T’as vu le JT ? Ce matin, deux clients m’ont appelé, complètement paniqués. Et notre chef d’études s’est cassé la jambe au ski.'],['marc','Devine qui le remplace.'],{choice:[['« Moi ?! »',[['marc','Toi. T’as le BTS en route, t’as les Eurocodes, t’as un café. Tout ce qu’il faut.']]],['« Lina ? »',[['lina','Je suis en première année, j’ai même pas fini mon premier tenon !'],['marc','Donc… toi.']]],['« Je peux finir mon croissant ? »',[['marc','Finis-le en calculant. Les clients attendent.']]]]},['marc','Va chercher ton casque. Et fais-toi un badge, le patron adore les badges.']]},
+  {badge:true},
+  {sc:scenePhone,lines:[['marc','Ça sonne. Deux appels en même temps. Tu prends lequel ?']],calls:true}
+];
+function lineView(item,key){
+  if(item.choice)return`<div class="dlg rise">${avatar('moi')}<div><div class="who">${esc(GS.name||'Toi')}<small>à toi de répondre</small></div><div class="choices">${item.choice.map((c,j)=>`<button class="ch" data-ch="${j}">${c[0]}</button>`).join('')}</div></div></div>`;
+  const [who,txt]=item;
+  if(who==='nar')return`<div class="dlg nar rise"><div><p>${txt}</p><div class="nav"><button class="pri" id="${key}">Suite</button></div></div></div>`;
+  const c=CAST[who];return`<div class="dlg rise">${avatar(who)}<div><div class="who">${c.n}<small>${c.r}</small></div><p>${txt}</p><div class="nav"><button class="pri" id="${key}">Suite</button></div></div></div>`;
+}
+function vIntro(){
+  const P=INTRO[GS.ip];
+  if(P.badge){CAST.moi.helm=GS.helm;return`<div class="wrap introw"><div class="badgecard rise"><div class="bhead">CHARPENTES DU VAL DE LOIRE · BLOIS</div><div class="bbody"><div class="bav">${avatar('moi')}</div><div><label for="pname">Ton prénom</label><input id="pname" maxlength="20" autocomplete="given-name" value="${esc(GS.name)}" placeholder="Camille"><p class="brole">Chef d’études <small>(par intérim)</small></p><span class="gl">Couleur du casque</span><div class="swatch" role="group" aria-label="Couleur du casque">${HELMS.map(h=>`<button class="sw${h===GS.helm?' on':''}" data-helm="${h}" style="background:${h}" aria-label="Casque ${h}" aria-pressed="${h===GS.helm}"></button>`).join('')}</div></div></div></div><div class="tools center"><button class="pri bigb" id="badgeok">Valider mon badge</button></div></div>`}
+  const dq=GS.introDq||(GS.introDq=P.lines.slice()),item=dq[0];
+  const calls=P.calls?`<div class="calls">${Object.entries(MISSIONS).map(([k,m])=>`<div class="call rise">${avatar(m.client)}<div><b>${CAST[m.client].n}</b><small>${m.lieu} · « ${m.titre} »</small><p>${m.call}</p><button class="pri" data-m="${k}">Décrocher</button></div></div>`).join('')}</div>`:'';
+  return`<div class="wrap introw"><div class="scene iscene">${svgw(P.sc())}</div>${P.calls?lineView(['marc',P.lines[0][1]],'none').replace(/<div class="nav">.*?<\/div>/,'')+calls:lineView(item,'inext')}${P.calls?'':'<div class="tools center"><button class="sm" id="skipintro2">Passer l’intro</button></div>'}</div>`;
 }
 function hud(){
   const c=GS.steps[Math.min(GS.qi,GS.steps.length-1)].ci;
-  return`<div class="hud"><div class="wrap"><span class="t">${MISSIONS[GS.mid].titre}</span><ol class="chips" aria-label="Chapitres">${GS.chaps.map((_,i)=>`<li class="${i<GS.built?'done':i===c?'on':''}"></li>`).join('')}</ol><span class="stats"><span><b>${totalStars()}</b> / ${GS.steps.length*3} étoiles</span><span>Indices : <b>${GS.tokens}</b></span></span></div></div>`;
+  return`<div class="hud"><div class="wrap"><span class="t">${MISSIONS[GS.mid].titre}</span><ol class="chips" aria-label="Chapitres">${GS.chaps.map((_,i)=>`<li class="${i<GS.built?'done':i===c?'on':''}"></li>`).join('')}</ol><span class="stats"><span><b>${totalStars()}</b> / ${GS.steps.length*3} étoiles</span><span>Indices : <b>${GS.tokens}</b></span><span>Règles d’or : <b>${GS.rules.length}</b></span></span></div></div>`;
 }
 function dossier(){
   const sc=GS.sc,m=sc.m,P=isP(sc);
   const rows=P?[['Lieu',`${sc.P.lieu}, région ${sc.P.zone}, ${sc.P.alt} m`],['Toiture',`deux versants, pente ${sc.al}°, comble aménagé`],['Panne','intermédiaire, posée d’aplomb'],['Portée L',n(sc.L)+' m'],['Entraxe des pannes (en plan)',n(sc.e)+' m'],['Section',`${sc.b} × ${sc.h} mm`],['Bois',`${m.n} lamellé-collé`],['γ du bois','5 kN/m³'],['f<sub>m,k</sub> / f<sub>v,k</sub>',`${m.fm} / ${n(m.fv)} MPa`],['γ<sub>M</sub>',n(m.gM)],['E<sub>0,mean</sub>',n(m.E,0)+' MPa']]
-    :[['Lieu','Rennes (35), maison R+1'],['Plancher','étage, chambre (habitation)'],['Portée L',n(sc.L)+' m'],['Entraxe e',n(sc.e)+' m'],['Section',`${sc.b} × ${sc.h} mm`],['Bois','C24 massif'],['γ du bois','5 kN/m³'],['Exploitation Q','1,5 kN/m²'],['f<sub>m,k</sub> / f<sub>v,k</sub>',`${m.fm} / ${n(m.fv)} MPa`],['γ<sub>M</sub>',n(m.gM)],['E<sub>0,mean</sub>',n(m.E,0)+' MPa'],['ψ<sub>2</sub>','0,3']];
-  return`<details class="dos card" open><summary>Dossier du projet</summary><ul class="dl">${rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')}<li class="sub"><span><b>${P?'Toiture (par m² de rampant)':'Plancher (hors solives)'}</b></span><span></span></li>${sc.comp.map(c=>`<li class="sub"><span>${c[0]}</span><span>${n(c[1])} kN/m²</span></li>`).join('')}</ul><p class="note">Poids indicatifs. Formulaire Eurocode 5 sur le site d’exercices.</p></details>`;
+    :[['Lieu','Blois (41), longère en rénovation'],['Pièce','grenier aménagé en chambre (habitation)'],['Portée L (entre appuis)',n(sc.L)+' m'],['Entraxe e',n(sc.e)+' m'],['Section',`${sc.b} × ${sc.h} mm`],['Bois',`${sc.cl} massif, ${sc.rho} kg/m³`],['Exploitation Q','150 daN/m² = 1,5 kN/m²'],['f<sub>m,k</sub> / f<sub>v,k</sub>',`${m.fm} / ${n(m.fv)} MPa`],['E<sub>0,mean</sub> / E<sub>0,05</sub>',`${n(m.E,0)} / ${n(sc.E005,0)} MPa`],['γ<sub>M</sub>','1,3 (bois massif)'],['ψ<sub>2</sub> (habitation)','0,3']];
+  const comp=P?sc.comp.map(c=>`<li class="sub"><span>${c[0]}</span><span>${n(c[1])} kN/m²</span></li>`).join(''):sc.compA.map(c=>`<li class="sub"><span>${c.n}</span><span>${c.d}</span></li>`).join('');
+  return`<details class="dos card" open><summary>Dossier du projet</summary><ul class="dl">${rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')}<li class="sub"><span><b>${P?'Toiture (par m² de rampant)':'Plancher, de haut en bas (hors solives)'}</b></span><span></span></li>${comp}</ul><p class="note">Valeurs indicatives d’exercice. g = 10 m/s².</p></details>`;
 }
 function carnet(){
   const done=GS.steps.map((q,i)=>[q,GS.st[i]]).filter(([q,t])=>t.done&&!q.choice);
   return`<details class="log card"${done.length?' open':''}><summary>Ton carnet de calcul (${done.length})</summary>${done.length?`<ul class="dl">${done.map(([q,t])=>`<li><span>${q.t}</span><span>${n(q.ans,3)} ${q.unit||''}</span></li>`).join('')}</ul>`:'<p class="note">Tes résultats s’inscrivent ici au fur et à mesure.</p>'}</details>`;
 }
-function vDialogue(){
-  const [who,txt]=GS.dq[0],c=CAST[who];
-  return`<div class="dlg rise">${avatar(who)}<div><div class="who">${c.n}<small>${c.r}</small></div><p>${txt}</p><div class="nav">${GS.dq.length>1?'<button class="sm" id="skip">Passer</button>':''}<button class="pri" id="next">Suite</button></div></div></div>`;
-}
 function vQuestion(){
   const i=GS.qi,q=GS.steps[i],t=GS.st[i],locked=t.done;
-  const say=t.react||(i===0||GS.steps[i-1].ci!==q.ci?'À toi de jouer !':'Question suivante.');
-  const dl=`<div class="dlg">${avatar(t.react&&t.ok?'marc':'marc')}<div><div class="who">Marc<small>chef d’atelier</small></div><p>${say} ${locked?'':q.t+'.'}</p></div></div>`;
+  const say=t.react||(i===0||GS.steps[i-1].ci!==q.ci?'À toi de jouer !':['Suivante.','On enchaîne.','Allez, la suite.'][i%3]);
+  const dl=`<div class="dlg">${avatar('marc')}<div><div class="who">Marc<small>${CAST.marc.r}</small></div><p>${say}</p></div></div>`;
   const inp=q.choice
     ?`<div class="ans">${q.choice.map((c,j)=>`<button class="ch${locked&&j===q.ans?' yes':''}${t.pick===j&&j!==q.ans?' no':''}" data-c="${j}" ${locked?'disabled':''}>${c}</button>`).join('')}</div>`
     :`<form class="ans" id="af"><label><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Ta réponse" value="${esc(t.val)}" ${locked?'readonly':''}><span class="u">${q.unit||'sans unité'}</span></label>${locked?'':'<button class="pri" type="submit">Vérifier</button>'}</form>`;
   const st=locked?`<p class="fb ${t.ok?'good':'bad'}"><span class="stars" aria-label="${t.stars} étoiles">${'★'.repeat(t.stars)}${'☆'.repeat(3-t.stars)}</span> ${t.ok?'Réussi':'Corrigé'}</p>`:(t.tries?`<p class="fb bad">${KOR[t.tries%KOR.length]}</p>`:'');
   const why=q.why?(locked?q.why.replace(/[⟦⟧]/g,''):q.why.replace(/⟦[^⟧]*⟧/g,'')):'';
-  return`${dl}<div class="card"><h3>Chapitre ${q.ci+1} · question ${i+1} sur ${GS.steps.length}</h3><p class="lead">${q.t} : ${q.txt}</p>${inp}${st}
-  <div class="tools">${locked?`<button class="pri" id="cont">${i===GS.steps.length-1?'Voir la fin de l’histoire':'Continuer'}</button>`:`<button class="sm" id="hint" ${t.hint||GS.tokens<1?'disabled':''}>Indice de Marc (${GS.tokens})</button><button class="sm" id="sol">Voir la correction</button>`}${q.why?`<button class="sm" id="why">Lina : « À quoi ça sert ? »</button>`:''}</div>
+  return`${dl}<div class="card"><h3>Chapitre ${q.ci+1} · question ${i+1} sur ${GS.steps.length}</h3><p class="qt">${q.t}</p><p class="lead">${q.txt}</p>${inp}${st}
+  <div class="tools">${locked?`<button class="pri" id="cont">${i===GS.steps.length-1?'Voir la fin de l’histoire':'Continuer'}</button>`:`<button class="sm" id="hint" ${t.hint||GS.tokens<1?'disabled':''}>Indice de Marc (${GS.tokens})</button><button class="sm" id="sol">Voir la correction</button>`}${q.why?`<button class="sm" id="why">Lina : « Ça sert à quoi ? »</button>`:''}</div>
   ${t.hint&&!locked?`<div class="box hint"><b>Marc :</b> ${q.hint}</div>`:''}
   ${t.why&&why?`<div class="box why"><p><b>Lina :</b> Mais ça sert à quoi de calculer ça ?</p><p><b>Marc :</b> ${why}</p>${q.pic&&(locked||!REVEAL.has(PICK[q.k]))?q.pic:''}</div>`:''}
   ${locked?`<div class="box sol">${q.sol.map(l=>`<div>${l}</div>`).join('')}</div>`:''}</div>`;
 }
 function vPlay(){
   const q=GS.steps[GS.qi],ci=GS.dq.length?(GS.chapNext??q.ci):q.ci;
-  return`${hud()}<div class="wrap play"><div class="stage"><div class="scene">${scene(GS.mid,GS.built)}<span class="chap">Chapitre ${ci+1} · ${GS.chaps[ci].t}</span></div>${GS.dq.length?vDialogue():''}</div>
+  return`${hud()}<div class="wrap play"><div class="stage"><div class="scene">${scene(GS.mid,GS.built)}<span class="chap">Chapitre ${ci+1} · ${GS.chaps[ci].t}</span>${GS.toast?`<span class="toast rise">Règle d’or n°${GS.toast.i+1} débloquée : ${GS.toast.t}</span>`:''}</div>${GS.dq.length?lineView(GS.dq[0],'next'):''}</div>
   <div class="panel">${GS.dq.length?'':vQuestion()}${dossier()}${carnet()}</div></div>`;
 }
 function vEnd(){
   const M=MISSIONS[GS.mid],o=GS.outcome,tot=totalStars(),max=GS.steps.length*3,noHint=GS.st.every(t=>!t.hint&&!t.shown),first=GS.st.filter(t=>t.ok&&t.tries===1).length/GS.steps.length;
   const N=esc(GS.name||'toi');
-  const msg={best:[['marc',`Bravo ${N} ! ${o.lbl} : c’est exactement la bonne section, la plus économique qui passe tout.`],[M.client,M.piece==='solive'?'Le plancher est parfait, on ne sent rien quand on marche. Merci !':'Un mètre de neige cet hiver et pas une fissure. Merci !']],
-    big:[['marc',`Ça tient, ${N}, mais ${o.lbl} est surdimensionnée. La bonne section était ${o.bestLbl}. Pour les ${o.nb} ${M.piece}s, ça fait environ ${n(o.extra,0)} € de bois en trop.`],['lina','Le patron ne va pas être content…']],
-    small:[['marc',`Stop ! J’ai relu ta note avant la commande : ${o.lbl} ne passe pas (${o.fails}). On aurait eu des désordres sur le chantier. La bonne section : ${o.bestLbl}.`],['lina','Heureusement que Marc vérifie tout !']],
-    giveup:[['marc',`Tu as abandonné trop vite : ${o.bestLbl} passe toutes les vérifications. Il fallait refaire les calculs pour les sections voisines.`]],
+  const msg={best:[['marc',`Bravo ${N} ! ${o.lbl} : la section la plus économique qui passe tout. J’appelle la scierie.`],[M.client,M.piece==='solive'?'Les jumeaux ont sauté toute la soirée de leur anniversaire. Pas une fissure. Merci !':'Un mètre de neige cet hiver, et pas une fissure. Merci !'],['lina','Je peux avoir ta note de calcul pour réviser ?']],
+    big:[['marc',`Ça tient, ${N}, mais ${o.lbl} est surdimensionnée. La bonne section, c’était ${o.bestLbl}. Pour les ${o.nb} ${M.piece}s, environ ${n(o.extra,0)} € de bois en trop.`],['lina','Le patron revient de vacances quand, déjà ?']],
+    small:[['marc',`Stop ! J’ai relu ta note avant d’appeler la scierie : ${o.lbl} ne passe pas (${o.fails}). La bonne section : ${o.bestLbl}.`],['lina','Heureusement que Marc relit tout…'],['marc','On se fait toujours relire. Recommence, tu vas l’avoir.']],
+    giveup:[['marc',`Tu as abandonné trop vite : ${o.bestLbl} passe toutes les vérifications.`]],
     none:[['marc','Bien vu : aucune section du catalogue ne passe. On va réduire l’entraxe ou changer de classe de bois.']]}[o.kind];
   return`<div class="wrap end"><h1>${o.kind==='best'||o.kind==='none'?'Mission réussie':o.kind==='big'?'Mission réussie… mais trop chère':'Mission à reprendre'}</h1>
   <div class="endgrid"><div><div class="scene">${scene(GS.mid,99,o.kind==='none'?'best':o.kind)}</div>${msg.map(([w,t])=>`<div class="dlg">${avatar(w)}<div><div class="who">${CAST[w].n}<small>${CAST[w].r}</small></div><p>${t}</p></div></div>`).join('')}</div>
   <div class="panel"><div class="card"><div class="big">${tot} / ${max}</div><p>étoiles gagnées sur ${GS.steps.length} questions</p>
-  <div class="badges"><span class="badge${noHint?'':' off'}">Sans indice</span><span class="badge${first>=.8?'':' off'}">Premier jet (80 % du premier coup)</span><span class="badge${o.kind==='best'||o.kind==='none'?'':' off'}">Juste section</span><span class="badge${tot>=max*.9?'':' off'}">Chef d’études</span></div>
-  <div class="tools"><button class="pri" data-m="${GS.mid}">Rejouer avec d’autres valeurs</button><button class="sm" data-m="${GS.mid==='A'?'B':'A'}">Mission ${GS.mid==='A'?'chalet':'plancher'}</button><button class="sm" id="home">Accueil</button></div></div>${carnet()}${dossier()}</div></div></div>`;
+  <div class="badges"><span class="badge${noHint?'':' off'}">Sans indice</span><span class="badge${first>=.8?'':' off'}">Premier jet</span><span class="badge${o.kind==='best'||o.kind==='none'?'':' off'}">Juste section</span><span class="badge${tot>=max*.9?'':' off'}">Chef d’études</span></div>
+  <div class="tools"><button class="pri" data-m="${GS.mid}">Rejouer avec d’autres valeurs</button><button class="sm" data-m="${GS.mid==='A'?'B':'A'}">Mission ${GS.mid==='A'?'chalet':'chambre'}</button><button class="sm" id="home">Accueil</button></div></div>
+  <div class="card"><h3>Les règles d’or de Marc</h3><ol class="rules">${RULES.map((r,i)=>`<li class="${GS.rules.includes(i)?'':'off'}">${GS.rules.includes(i)?r:'… pas encore débloquée'}</li>`).join('')}</ol></div>${carnet()}</div></div></div>`;
 }
 function render(){
   const app=document.getElementById('app');
-  app.innerHTML=GS.phase==='start'?vStart():GS.phase==='play'?vPlay():vEnd();
+  app.innerHTML=GS.phase==='title'?vTitle():GS.phase==='intro'?vIntro():GS.phase==='play'?vPlay():vEnd();
   const inp=document.getElementById('ain');if(inp&&!inp.readOnly)inp.focus({preventScroll:true});
 }
 
@@ -509,26 +631,37 @@ function decideEnd(j){
   return{kind:'small',lbl:lbl(j),bestLbl:lbl(bi),nb,fails:f.join(', ')};
 }
 function nextStep(){
-  const i=GS.qi,q=GS.steps[i];
-  if(i===GS.steps.length-1){GS.built=GS.chaps.length;GS.phase='end';render();window.scrollTo({top:0});return}
+  const i=GS.qi,q=GS.steps[i];GS.toast=null;
+  const ru=GS.chaps[q.ci].rule;
+  if(i===GS.steps.length-1){if(!GS.rules.includes(ru))GS.rules.push(ru);GS.built=GS.chaps.length;GS.phase='end';render();window.scrollTo({top:0});return}
   const nq=GS.steps[i+1];
-  if(nq.ci!==q.ci){GS.built=q.ci+1;GS.dq=[...GS.chaps[q.ci].outro,...GS.chaps[nq.ci].intro];GS.chapNext=nq.ci}
+  if(nq.ci!==q.ci){GS.built=q.ci+1;if(!GS.rules.includes(ru)){GS.rules.push(ru);GS.toast={i:ru,t:RULES[ru]}}GS.dq=GS.chaps[nq.ci].intro.slice();GS.chapNext=nq.ci}
   GS.qi=i+1;render();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.m){const pn=document.getElementById('pname');if(pn)GS.name=pn.value.trim().slice(0,20);startMission(b.dataset.m);return}
-  if(b.id==='home'){GS={phase:'start',name:GS.name,mid:null};render();return}
+  const pn=document.getElementById('pname');if(pn)GS.name=pn.value.trim().slice(0,20);
+  if(b.id==='go'){GS.phase='intro';GS.ip=0;GS.introDq=null;render();return}
+  if(b.id==='skipintro'||b.id==='skipintro2'){GS.phase='intro';GS.ip=GS.name?3:2;GS.introDq=null;render();return}
+  if(b.dataset.m){startMission(b.dataset.m);return}
+  if(b.id==='home'){GS={phase:'title',name:GS.name,helm:GS.helm,ip:0,introDq:null,mid:null};render();return}
+  if(GS.phase==='intro'){
+    if(b.dataset.helm){GS.helm=b.dataset.helm;render();return}
+    if(b.id==='badgeok'){GS.ip=3;GS.introDq=null;render();return}
+    if(b.id==='inext'){GS.introDq.shift();if(!GS.introDq.length){GS.ip++;GS.introDq=null}render();return}
+    if(b.dataset.ch!=null){const it=GS.introDq[0];GS.introDq.splice(0,1,...it.choice[+b.dataset.ch][1]);render();return}
+    return;
+  }
   if(GS.phase!=='play')return;
-  if(b.id==='next'){GS.dq.shift();if(!GS.dq.length)GS.chapNext=null;render();return}
-  if(b.id==='skip'){GS.dq=[];GS.chapNext=null;render();return}
+  if(b.id==='next'){GS.dq.shift();if(!GS.dq.length){GS.chapNext=null;GS.toast=null}render();return}
+  if(b.dataset.ch!=null&&GS.dq.length){const it=GS.dq[0];GS.dq.splice(0,1,...it.choice[+b.dataset.ch][1]);render();return}
   const i=GS.qi,q=GS.steps[i],t=GS.st[i];
   if(b.id==='hint'&&!t.hint&&GS.tokens>0){t.hint=true;GS.tokens--;render();return}
   if(b.id==='why'){t.why=!t.why;render();return}
   if(b.id==='sol'&&!t.done){t.done=true;t.shown=true;t.stars=0;t.react='Regarde bien le calcul, tu le retrouveras plus tard.';if(q.k==='best')GS.outcome=decideEnd(q.ans);render();return}
   if(b.id==='cont'){nextStep();return}
   if(b.dataset.c!=null&&!t.done){const j=+b.dataset.c;t.tries++;t.pick=j;
-    if(q.k==='best'){GS.outcome=decideEnd(j);t.done=true;t.ok=j===q.ans;t.stars=t.ok?3:0;t.react=t.ok?'Excellent choix !':'Attention…';render();return}
+    if(q.k==='best'){GS.outcome=decideEnd(j);t.done=true;t.ok=j===q.ans;t.stars=t.ok?3:0;t.react=t.ok?'Excellent choix !':'Attends… je relis.';render();return}
     if(j===q.ans)award(t);render();return}
 });
 document.addEventListener('submit',e=>{
@@ -541,7 +674,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ain'&&GS.st)GS.st[GS.qi]
 
 window.__gs=()=>GS;
 window.claude?.hot?.snapshot?.(()=>GS);
-const boot=d=>{if(d&&d.phase&&d.phase!=='start'&&d.steps)GS=d;else if(d&&d.name)GS.name=d.name;render()};
+const boot=d=>{if(d&&d.phase==='play'&&d.steps){GS=d;CAST.moi.helm=GS.helm}else if(d&&d.name){GS.name=d.name;GS.helm=d.helm||GS.helm}render()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
