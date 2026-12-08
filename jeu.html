@@ -426,9 +426,127 @@ const WHYA={
   kcrit:()=>`k_crit réduit la résistance si la poutre risque de déverser. En pratique, un panneau OSB bien cloué sur la face comprimée bloque ce mouvement ; ici on fait le calcul complet, comme en cours, pour vérifier.`
 };
 
+/* ---------- mission C : MOB, contreventement, assemblage ---------- */
+function johansenOSB(d,t1,t2,rk){const fh1=65*d**-.7*t1**.1,fh2=.082*rk*d**-.3,b=fh2/fh1,My=.3*600*d**2.6,r=t2/t1;
+  const m=[fh1*t1*d,fh2*t2*d,fh1*t1*d/(1+b)*(Math.sqrt(b+2*b*b*(1+r+r*r)+b**3*r*r)-b*(1+r)),1.05*fh1*t1*d/(2+b)*(Math.sqrt(2*b*(1+b)+4*b*(2+b)*My/(fh1*d*t1*t1))-b),1.05*fh1*t2*d/(1+2*b)*(Math.sqrt(2*b*b*(1+b)+4*b*(1+2*b)*My/(fh1*d*t2*t2))-b),1.15*Math.sqrt(2*b/(1+b))*Math.sqrt(2*My*fh1*d)];
+  return Math.min(...m)/1000}
+function makeC(){let sc;for(let t=0;t<300;t++){
+  sc={type:'mob',H:pick([2.5,2.6,2.7]),bm:45,hm:pick([120,145]),em:.6,g:pick([4,5,6,7]),q:pick([2,2.5,3,4]),kmod:.8,ksys:1.1,fc0k:21,E005:7400,fc90k:2.5,gM:1.3,rk:350,
+    nP:5,b:1.25,open:pick([1,1,2]),s:pick([100,150]),w:pick([.6,.7,.8,.9]),A:pick([8,9,10,11,12,13,14]),dn:2.5,ln:55,tosb:12,dp:4,lp:50,tp:2};
+  sc.npl=sc.nP-sc.open;sc.openIdx=sc.open===1?[pick([1,2,3])]:[1,3];
+  sc.pum=1.35*sc.g+1.5*sc.q;sc.Nd=sc.pum*sc.em;
+  sc.i=sc.hm/Math.sqrt(12);sc.lam=sc.H*1e3/sc.i;sc.lamrel=sc.lam/Math.PI*Math.sqrt(sc.fc0k/sc.E005);sc.kk=.5*(1+.2*(sc.lamrel-.3)+sc.lamrel**2);sc.kc=1/(sc.kk+Math.sqrt(sc.kk**2-sc.lamrel**2));
+  sc.sigc=sc.Nd*1e3/(sc.bm*sc.hm);sc.fc0d=sc.kmod*sc.ksys*sc.fc0k/sc.gM;sc.tc=sc.sigc/(sc.kc*sc.fc0d);
+  sc.Aef=sc.hm*(sc.bm+60);sc.sig90=sc.Nd*1e3/sc.Aef;sc.fc90d=sc.kmod*sc.fc90k/sc.gM;sc.t90=sc.sig90/(1.25*sc.fc90d);
+  sc.FfRk=johansenOSB(sc.dn,sc.tosb,sc.ln-sc.tosb,sc.rk);sc.FfRd=1.1*sc.FfRk/1.3;sc.b0=sc.H/2;sc.ci=sc.b>=sc.b0?1:sc.b/sc.b0;
+  sc.Fivrd=sc.FfRd*sc.b*1e3*sc.ci/sc.s;sc.Fvrd=sc.npl*sc.Fivrd;
+  sc.Fwk=sc.w*sc.A;sc.FvEd=1.5*sc.Fwk;sc.tcv=sc.FvEd/sc.Fvrd;
+  sc.FvEdi=sc.FvEd/sc.npl;sc.Ft=sc.FvEdi*sc.H/sc.b;
+  sc.t1=sc.lp-sc.tp;sc.fh=.082*sc.rk*sc.dp**-.3;sc.My=.3*600*sc.dp**2.6;sc.FvA=.4*sc.fh*sc.t1*sc.dp/1e3;sc.FvB=1.15*Math.sqrt(2*sc.My*sc.fh*sc.dp)/1e3;sc.FvRk=Math.min(sc.FvA,sc.FvB);sc.FvRd=1.1*sc.FvRk/1.3;sc.npt=Math.ceil(sc.Ft/sc.FvRd-1e-9);
+  const ts=[sc.tc,sc.t90,sc.tcv];sc.worst=ts.indexOf(Math.max(...ts));
+  if(sc.tcv>.5&&sc.tcv<1.05&&sc.npt>=4&&sc.npt<=16)break}return sc}
+const XC={
+  pum:sc=>Q('Charge ELU sur le mur p_u','Le mur reçoit g et q par mètre linéaire (plancher de l’étage et toiture).','kN/m',sc.pum,'p_u = 1,35 × g + 1,5 × q.',[`p_u = 1,35 × ${n(sc.g)} + 1,5 × ${n(sc.q)} = <b>${n(sc.pum,3)} kN/m</b>`]),
+  Nd:sc=>Q('Effort normal dans un montant N_{c,d}','Chaque montant reprend une largeur de mur égale à son entraxe.','kN',sc.Nd,'Même principe que la bande de chargement d’une solive : N = p_u × entraxe des montants.',[`N_{c,d} = ${n(sc.pum,3)} × ${n(sc.em)} = <b>${n(sc.Nd,3)} kN</b>`]),
+  i:sc=>Q('Rayon de giration i','Flambement hors du plan du mur (le panneau bloque l’autre direction) : i = h / √12.','mm',sc.i,`h est la dimension du montant perpendiculaire au mur : ${sc.hm} mm.`,[`i = ${sc.hm} / √12 = <b>${n(sc.i,2)} mm</b>`]),
+  lam:sc=>Q('Élancement λ','λ = l_{ef} / i, avec l_{ef} = hauteur du mur (montant articulé aux deux bouts).','',sc.lam,'Mettez l_ef en mm.',[`λ = ${n(sc.H*1e3,0)} / ${n(sc.i,2)} = <b>${n(sc.lam,1)}</b>`]),
+  lamrel:sc=>Q('Élancement relatif λ_{rel,c}','λ_{rel,c} = λ / π × √(f_{c,0,k} / E_{0,05}).','',sc.lamrel,'C24 : f_{c,0,k} = 21 MPa, E_{0,05} = 7 400 MPa.',[`λ_{rel,c} = ${n(sc.lam,1)} / π × √(21 / 7 400) = <b>${n(sc.lamrel,3)}</b>`]),
+  kc:sc=>Q('Coefficient de flambement k_c','k = 0,5 × (1 + β_c × (λ_{rel} − 0,3) + λ_{rel}²) avec β_c = 0,2 (bois massif), puis k_c = 1 / (k + √(k² − λ_{rel}²)).','',sc.kc,'Calculez d’abord k, puis k_c. Si λ_rel ≤ 0,3, k_c = 1.',[`k = 0,5 × (1 + 0,2 × (${n(sc.lamrel,3)} − 0,3) + ${n(sc.lamrel,3)}²) = ${n(sc.kk,3)}`,`k_c = 1 / (${n(sc.kk,3)} + √(${n(sc.kk,3)}² − ${n(sc.lamrel,3)}²)) = <b>${n(sc.kc,3)}</b>`]),
+  sigc:sc=>Q('Contrainte de compression σ_{c,0,d}','σ = N / (b × h).','MPa',sc.sigc,'N en newtons, section en mm².',[`σ_{c,0,d} = ${n(sc.Nd*1e3,0)} / (${sc.bm} × ${sc.hm}) = <b>${n(sc.sigc,3)} MPa</b>`]),
+  fc0d:sc=>Q('Résistance de calcul f_{c,0,d}','f_{c,0,d} = f_{c,0,k} × k_mod / γ_M × k_sys.','MPa',sc.fc0d,'k_mod = 0,8 (exploitation, moyen terme), γ_M = 1,3, k_sys = 1,10 (montants à 60 cm reliés par le panneau).',[`f_{c,0,d} = 21 × 0,8 / 1,3 × 1,10 = <b>${n(sc.fc0d)} MPa</b>`]),
+  tc:sc=>Q('Taux de travail du montant','σ_{c,0,d} / (k_c × f_{c,0,d}) ≤ 1.','',sc.tc,'Le flambement réduit la résistance : on multiplie f_{c,0,d} par k_c.',[`${n(sc.sigc,3)} / (${n(sc.kc,3)} × ${n(sc.fc0d)}) = <b>${n(sc.tc)}</b>`,sc.tc<=1?'Le montant ne flambe pas.':'Le montant flambe : section trop faible.']),
+  Aef:sc=>Q('Surface efficace A_{ef}','Le montant s’appuie sur la lisse basse. On allonge la longueur d’appui de 30 mm de chaque côté.','mm²',sc.Aef,`A_ef = largeur de la lisse × (épaisseur du montant + 2 × 30 mm). Largeur de lisse = ${sc.hm} mm.`,[`A_ef = ${sc.hm} × (${sc.bm} + 2 × 30) = <b>${n(sc.Aef,0)} mm²</b>`]),
+  sig90:sc=>Q('Contrainte σ_{c,90,d}','Compression perpendiculaire aux fibres de la lisse.','MPa',sc.sig90,'σ = N / A_ef.',[`σ_{c,90,d} = ${n(sc.Nd*1e3,0)} / ${n(sc.Aef,0)} = <b>${n(sc.sig90,3)} MPa</b>`]),
+  fc90d:sc=>Q('Résistance f_{c,90,d}','f_{c,90,d} = f_{c,90,k} × k_mod / γ_M.','MPa',sc.fc90d,'C24 : f_{c,90,k} = 2,5 MPa. Le bois résiste presque dix fois moins en travers qu’en long !',[`f_{c,90,d} = 2,5 × 0,8 / 1,3 = <b>${n(sc.fc90d,3)} MPa</b>`]),
+  kc90:sc=>C('Coefficient k_{c,90}','Lisse en bois massif résineux posée sur un appui continu (la dalle).',['1,00','1,25','1,50'],1,'Appui continu, bois massif résineux : k_{c,90} = 1,25 (1,50 est réservé au lamellé-collé).',['Lisse continue en bois massif résineux : <b>k_{c,90} = 1,25</b>.']),
+  t90:sc=>Q('Taux de travail de la lisse','σ_{c,90,d} / (k_{c,90} × f_{c,90,d}) ≤ 1.','',sc.t90,'Divisez la contrainte par 1,25 × f_{c,90,d}.',[`${n(sc.sig90,3)} / (1,25 × ${n(sc.fc90d,3)}) = <b>${n(sc.t90)}</b>`]),
+  Fwk:sc=>Q('Effort de vent caractéristique F_{w,k}','Pression nette w sur la surface de façade dont l’effort remonte au mur étudié.','kN',sc.Fwk,'F = w × A.',[`F_{w,k} = ${n(sc.w)} × ${n(sc.A)} = <b>${n(sc.Fwk,2)} kN</b>`]),
+  FvEd:sc=>Q('Effort de calcul F_{v,Ed}','Combinaison ELU avec le vent en action principale.','kN',sc.FvEd,'F_{v,Ed} = 1,5 × F_{w,k} (on néglige ici les autres actions horizontales).',[`F_{v,Ed} = 1,5 × ${n(sc.Fwk,2)} = <b>${n(sc.FvEd,2)} kN</b>`]),
+  npl:sc=>C('Panneaux qui contreventent','Le mur fait 5 panneaux de 1,25 m. Combien de panneaux comptent dans la méthode A ?',['3','4','5'],sc.npl-3,'La méthode A ne compte que les panneaux pleins, sans ouverture, sur toute la hauteur.',[`${sc.open} panneau${sc.open>1?'x':''} percé${sc.open>1?'s':''} d’une fenêtre ne compte${sc.open>1?'nt':''} pas : <b>${sc.npl} panneaux</b>.`]),
+  ci:sc=>Q('Coefficient c_i','c_i = 1 si b_i ≥ b_0 = h/2, sinon c_i = b_i / b_0.','',sc.ci,`b_i = 1,25 m, h = ${n(sc.H)} m.`,[`b_0 = ${n(sc.H)} / 2 = ${n(sc.b0,3)} m`,sc.ci===1?`b_i = 1,25 ≥ b_0 : <b>c_i = 1</b>`:`b_i = 1,25 < b_0 : c_i = 1,25 / ${n(sc.b0,3)} = <b>${n(sc.ci,3)}</b>`]),
+  FfRd:sc=>Q('Résistance d’une pointe F_{f,Rd}','F_{f,Rd} = k_mod × F_{f,Rk} / γ_M, pour une pointe panneau-montant.','kN',sc.FfRd,'Vent : action instantanée, k_mod = 1,1. Assemblages : γ_M = 1,3.',[`F_{f,Rd} = 1,1 × ${n(sc.FfRk,3)} / 1,3 = <b>${n(sc.FfRd,3)} kN</b>`]),
+  Fivrd:sc=>Q('Résistance d’un panneau F_{i,v,Rd}','Méthode A : F_{i,v,Rd} = F_{f,Rd} × b_i × c_i / s.','kN',sc.Fivrd,`s = espacement des pointes en rive du panneau (${sc.s} mm). Mettez b_i en mm.`,[`F_{i,v,Rd} = ${n(sc.FfRd,3)} × 1 250 × ${n(sc.ci,3)} / ${sc.s} = <b>${n(sc.Fivrd,2)} kN</b>`]),
+  Fvrd:sc=>Q('Résistance du mur F_{v,Rd}','Somme des panneaux pleins.','kN',sc.Fvrd,'Multipliez par le nombre de panneaux qui comptent.',[`F_{v,Rd} = ${sc.npl} × ${n(sc.Fivrd,2)} = <b>${n(sc.Fvrd,2)} kN</b>`]),
+  tcv:sc=>Q('Taux de travail du contreventement','F_{v,Ed} / F_{v,Rd} ≤ 1.','',sc.tcv,'Comparez l’effort de vent à la résistance du mur.',[`${n(sc.FvEd,2)} / ${n(sc.Fvrd,2)} = <b>${n(sc.tcv)}</b>`,sc.tcv<=1?'Le mur contrevente.':'Insuffisant : resserrer les pointes ou ajouter un voile.']),
+  bilan:sc=>C('Le point faible','Quel élément du mur travaille le plus ?',['Le montant (flambement)','La lisse basse (écrasement)','Le contreventement (vent)'],sc.worst,'Comparez les trois taux de travail calculés.',[`Montant ${n(sc.tc)} ; lisse ${n(sc.t90)} ; contreventement ${n(sc.tcv)}.`,'En maison ossature bois, c’est très souvent le contreventement qui dimensionne, pas la descente de charges.']),
+  FvEdi:sc=>Q('Effort par panneau F_{i,v,Ed}','L’effort de vent se répartit entre les panneaux pleins.','kN',sc.FvEdi,'Divisez F_{v,Ed} par le nombre de panneaux qui contreventent.',[`F_{i,v,Ed} = ${n(sc.FvEd,2)} / ${sc.npl} = <b>${n(sc.FvEdi,3)} kN</b>`]),
+  Ft:sc=>Q('Effort de soulèvement F_{t,Ed}','Le panneau bascule : son montant d’about tire vers le haut. F_t = F_{i,v,Ed} × h / b_i.','kN',sc.Ft,'Équilibre des moments du panneau autour de son pied : l’effort horizontal en tête × h = l’effort vertical × b.',[`F_{t,Ed} = ${n(sc.FvEdi,3)} × ${n(sc.H)} / 1,25 = <b>${n(sc.Ft,2)} kN</b>`]),
+  fh:sc=>Q('Portance locale f_{h,k}','Pointe Ø 4 mm sans préperçage dans le montant C24 (ρ_k = 350 kg/m³) : f_{h,k} = 0,082 × ρ_k × d^{−0,3}.','MPa',sc.fh,'d en mm.',[`f_{h,k} = 0,082 × 350 × 4^{−0,3} = <b>${n(sc.fh,2)} MPa</b>`]),
+  My:sc=>Q('Moment d’écoulement M_{y,Rk}','M_{y,Rk} = 0,3 × f_u × d^{2,6}, avec f_u = 600 MPa.','N·mm',sc.My,'d = 4 mm.',[`M_{y,Rk} = 0,3 × 600 × 4^{2,6} = <b>${n(sc.My,0)} N·mm</b>`]),
+  FvA:sc=>Q('Mode de rupture a','Plaque mince (2 mm ≤ 0,5 d) : F_a = 0,4 × f_{h,k} × t_1 × d.','N',sc.FvA*1e3,`t_1 = pénétration dans le bois = ${sc.lp} − ${sc.tp} = ${sc.t1} mm.`,[`F_a = 0,4 × ${n(sc.fh,2)} × ${sc.t1} × 4 = <b>${n(sc.FvA*1e3,0)} N</b>`]),
+  FvB:sc=>Q('Mode de rupture b','F_b = 1,15 × √(2 × M_{y,Rk} × f_{h,k} × d). On néglige l’effet de corde.','N',sc.FvB*1e3,'Racine carrée de 2 × M_y × f_h × d, multipliée par 1,15.',[`F_b = 1,15 × √(2 × ${n(sc.My,0)} × ${n(sc.fh,2)} × 4) = <b>${n(sc.FvB*1e3,0)} N</b>`]),
+  FvRk:sc=>Q('Résistance caractéristique F_{v,Rk}','La pointe casse selon le mode le plus faible.','N',sc.FvRk*1e3,'Prenez le minimum des deux modes.',[`F_{v,Rk} = min(${n(sc.FvA*1e3,0)} ; ${n(sc.FvB*1e3,0)}) = <b>${n(sc.FvRk*1e3,0)} N</b>`]),
+  FvRd:sc=>Q('Résistance de calcul F_{v,Rd}','F_{v,Rd} = k_mod × F_{v,Rk} / γ_M.','kN',sc.FvRd,'Vent : k_mod = 1,1. Assemblage : γ_M = 1,3. Passez en kN.',[`F_{v,Rd} = 1,1 × ${n(sc.FvRk,3)} / 1,3 = <b>${n(sc.FvRd,3)} kN</b>`]),
+  npt:sc=>Q('Nombre de pointes','Combien de pointes faut-il dans le montant pour l’équerre d’ancrage ?','pointes',sc.npt,'n = F_{t,Ed} / F_{v,Rd}, arrondi au nombre entier supérieur.',[`n = ${n(sc.Ft,2)} / ${n(sc.FvRd,3)} = ${n(sc.Ft/sc.FvRd,2)} → <b>${sc.npt} pointes</b>`,'En pratique, on vérifie aussi les pinces et espacements, et la résistance de la cheville dans la dalle.'])
+};
+const WHYC={
+  pum:()=>`Un mur porteur reçoit tout ce qui est au-dessus : plancher de l’étage, toiture, neige. C’est le même calcul de combinaison que pour une solive, mais par mètre de mur.`,
+  Nd:()=>`Les montants se partagent la charge du mur, chacun sur sa largeur d’entraxe, comme les solives se partagent le plancher.`,
+  i:()=>`Le rayon de giration mesure comment la matière est répartie autour de l’axe de flambement. Plus il est grand, plus le montant résiste au flambement.`,
+  lam:()=>`L’élancement compare la longueur du montant à son épaisseur utile. Une baguette longue et fine flambe ; un poteau trapu s’écrase.`,
+  lamrel:()=>`λ_rel compare l’élancement à celui où le bois commencerait à flamber, compte tenu de sa raideur et de sa résistance.`,
+  kc:()=>`Appuyez sur une règle posée verticalement : elle se courbe sur le côté bien avant que le bois ne s’écrase. k_c est la part de résistance qui reste à cause de ce flambement.`,
+  sigc:()=>`C’est l’effort par mm² dans le montant, comme si on l’écrasait sans qu’il flambe.`,
+  fc0d:()=>`La résistance du bois dans le sens des fibres, corrigée par la durée de la charge, la sécurité du matériau et l’effet système des montants reliés.`,
+  tc:()=>`En maison ossature bois, les montants sont souvent très loin de leur limite en compression : c’est rassurant, et ça montre que ce n’est pas eux qui décident de la section.`,
+  Aef:()=>`Le montant appuie sur une petite surface de la lisse. Le bois autour participe un peu, d’où les 30 mm ajoutés de chaque côté.`,
+  sig90:()=>`Le bois écrasé en travers des fibres, c’est comme une éponge : il se tasse facilement. C’est pour ça qu’on vérifie la lisse sous les montants les plus chargés.`,
+  fc90d:()=>`f_{c,90,k} = 2,5 MPa contre 21 MPa dans le sens des fibres : le bois est presque dix fois plus faible en travers.`,
+  kc90:()=>`Une lisse continue répartit mieux l’écrasement qu’une pièce isolée : l’Eurocode lui donne un bonus.`,
+  t90:()=>`Si la lisse s’écrase, les montants s’enfoncent, les plaques de plâtre fissurent et les menuiseries coincent.`,
+  Fwk:()=>`Le vent pousse sur la façade. Cet effort horizontal remonte jusqu’au plancher ou à la toiture, puis redescend jusqu’aux fondations à travers les murs de contreventement.`,
+  FvEd:()=>`Comme pour les charges verticales, on majore le vent de 1,5 pour l’ELU : on vérifie que le mur tient même par un vent un peu plus fort que prévu.`,
+  npl:()=>`Un panneau percé d’une fenêtre se déforme beaucoup plus qu’un panneau plein. La méthode A, prudente, ne le compte pas du tout.`,
+  ci:()=>`Un panneau étroit et haut bascule plus facilement qu’un panneau large : c_i réduit sa résistance quand il est plus étroit que la moitié de sa hauteur.`,
+  FfRd:()=>`Le contreventement, c’est le panneau OSB qui empêche le cadre de se déformer en losange. Ce sont les pointes de rive qui transmettent l’effort : leur résistance fixe tout.`,
+  Fivrd:()=>`Plus il y a de pointes en rive (s petit), plus le panneau résiste. Passer de 150 à 100 mm d’espacement augmente la résistance de 50 %.`,
+  Fvrd:()=>`Chaque panneau plein apporte sa part. Ajouter un panneau plein, c’est souvent la solution la plus simple quand ça ne passe pas.`,
+  tcv:()=>`Si le contreventement est insuffisant, la maison se déforme en losange sous une tempête : fissures, menuiseries bloquées, dans le pire des cas effondrement.`,
+  bilan:()=>`C’est une leçon importante du métier : pour une maison ossature bois, le vent et le contreventement décident souvent plus que le poids des planchers.`,
+  FvEdi:()=>`Chaque panneau plein reprend une part égale de l’effort de vent (on suppose ici les panneaux identiques).`,
+  Ft:()=>`Sous le vent, le panneau veut basculer comme une boîte qu’on pousse par le haut. Le montant d’about est arraché vers le haut : il faut l’ancrer à la dalle avec une équerre.`,
+  fh:()=>`La portance locale, c’est la pression que le bois supporte autour de la pointe avant de s’écraser.`,
+  My:()=>`C’est le moment qui fait plier la pointe. Une grosse pointe plie moins vite, mais fend plus facilement le bois.`,
+  FvA:()=>`Mode a : la pointe reste droite et écrase le bois autour d’elle.`,
+  FvB:()=>`Mode b : la pointe se plie (rotule plastique) tout en écrasant le bois. C’est souvent ce mode qui gouverne.`,
+  FvRk:()=>`Une chaîne casse à son maillon le plus faible : on retient le mode de rupture qui donne la plus petite résistance.`,
+  FvRd:()=>`Les assemblages ont leur propre coefficient de sécurité (γ_M = 1,3), même en lamellé-collé.`,
+  npt:()=>`Trop peu de pointes : l’équerre s’arrache à la première tempête. C’est pour ça que les fabricants donnent un nombre de pointes minimal pour chaque ancrage.`
+};
+function sceneC(built,end){
+  const W=800,H=450,sc=GS.sc||{openIdx:[2]},fail=end==='small';let g=`<defs><linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${end?'#6f8396':'var(--sky1)'}"/><stop offset="1" stop-color="${end?'#b8c4cf':'var(--sky2)'}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk3)"/>`;
+  g+=`<rect y="380" width="${W}" height="70" fill="var(--ground)"/><rect x="40" y="200" width="200" height="180" fill="#d9cdb3" stroke="#8a7a5a"/><path d="M30 204L140 130L250 204Z" fill="#7a3b25"/><rect x="90" y="270" width="40" height="50" fill="#9fd3f2" stroke="#333" stroke-width="3"/><text x="140" y="372" text-anchor="middle" font-size="13">maison existante</text>`;
+  g+=`<rect x="250" y="366" width="440" height="14" fill="var(--con)" stroke="#333"/>`;
+  const x0=270,pw=80,yb=360,yt=170,sk=fail?24:0,X=(x,y)=>x+sk*(yb-y)/(yb-yt);
+  const panel=(i)=>{const a=x0+i*pw;return`M${X(a,yb)} ${yb}L${X(a+pw,yb)} ${yb}L${X(a+pw,yt)} ${yt}L${X(a,yt)} ${yt}Z`};
+  if(built>=5)for(let i=0;i<5;i++){const op=sc.openIdx.includes(i);g+=`<path d="${panel(i)}" fill="${op?'#efe3c8':'#d9b77a'}" stroke="${fail&&!op?'var(--bad)':'#8a5a2a'}" stroke-width="${fail?2:1}"/>`;if(op)g+=`<rect x="${X(x0+i*pw+16,300)}" y="215" width="48" height="70" fill="#9fd3f2" stroke="#333" stroke-width="3"/>`;else for(let k=0;k<9;k++){const y=yt+6+k*23;g+=`<circle cx="${X(x0+i*pw+4,y)}" cy="${y}" r="1.8" fill="#333"/><circle cx="${X(x0+i*pw+pw-4,y)}" cy="${y}" r="1.8" fill="#333"/>`}}
+  if(built>=1){for(let x=x0;x<=x0+400;x+=40){const on=x===x0+160;g+=`<path d="M${X(x,yb)} ${yb}L${X(x,yt)} ${yt}" stroke="${on?'#15140f':'var(--wood)'}" stroke-width="${on?9:6}"/>${on?`<path d="M${X(x,yb)} ${yb}L${X(x,yt)} ${yt}" stroke="var(--wood)" stroke-width="5"/>`:''}`}
+    g+=`<path d="M${X(x0,yt)} ${yt-4}H${X(x0+400,yt)}" stroke="var(--wood)" stroke-width="8"/><path d="M${x0-2} ${yb+3}H${x0+402}" stroke="${built>=3?'#c98a4b':'var(--wood)'}" stroke-width="8"/>`;
+    if(built<3)g+=`<path d="M${x0+160} 250L${x0+214} 216" stroke="#15140f" stroke-width="2"/><rect x="${x0+200}" y="196" width="130" height="24" rx="4" fill="var(--helm)" stroke="#15140f"/><text x="${x0+265}" y="213" text-anchor="middle">ton montant</text>`}
+  if(built>=4&&!end)for(let k=0;k<4;k++){const y=190+k*45;g+=`<path d="M${x0+470} ${y}H${x0+420}" stroke="#2f9be0" stroke-width="5"/><path d="M${x0+420} ${y}l12 -7v14z" fill="#2f9be0"/>`}
+  if(built>=4&&!end)g+=`<text x="${x0+446}" y="176" text-anchor="middle" font-size="14">vent</text>`;
+  if(built>=6&&!fail){const i=sc.openIdx.includes(4)?3:4,xa=x0+i*pw+pw;g+=`<rect x="${xa-14}" y="${yb-36}" width="10" height="38" fill="#7d8a96" stroke="#333"/><path d="M${xa-9} ${yb-40}V${yb-80}" stroke="var(--bad)" stroke-width="4"/><path d="M${xa-9} ${yb-86}l-7 12h14z" fill="var(--bad)"/>`}
+  if(built>=7)g+=`<path d="M250 172L470 92L700 172" fill="none" stroke="#3f4650" stroke-width="12" stroke-linejoin="round"/>`;
+  if(end){g+=Array.from({length:40},(_,k)=>`<path class="flake" d="M${(k*53)%800} ${-20-(k*37)%60}l-10 26" stroke="#dfe8f0" stroke-width="2" style="animation-duration:${1.2+(k%5)*.2}s;animation-delay:-${(k%7)*.3}s"/>`).join('');
+    g+=`<rect x="190" y="404" width="420" height="34" rx="6" fill="${fail?'var(--bad)':'#ffffffcc'}"/><text x="400" y="427" text-anchor="middle" ${fail?'style="fill:#fff"':''}>${fail?'Ancrage arraché : le mur se déforme':'Tempête de 110 km/h : le mur ne bouge pas !'}</text>`}
+  return g;
+}
+
 /* ---------- missions ---------- */
 const RULES=['Ne jamais promettre avant d’avoir calculé.','Une solive ne porte que sa bande : l’entraxe.','Le pire jour existe : on le calcule.','Le moment est maximal au milieu, la réaction aux appuis.','Toujours comparer à la résistance de calcul, jamais à celle du labo.','Une poutre fine peut vriller avant de casser.','Le bois a de la mémoire : il flue.','La bonne section est la moins chère qui passe tout.'];
 const MISSIONS={
+  C:{titre:'Le mur qui tient tête au vent',lieu:'Vendôme (41)',call:'« Marc, c’est Lina… Mes parents font une extension en ossature bois à Vendôme, et leur constructeur a déposé le bilan. Tu peux vérifier les murs ? Il y a souvent du vent chez eux… »',client:'lina',make:makeC,rules:['Ne jamais promettre avant d’avoir calculé.','Une pièce longue et fine flambe avant de s’écraser.','Le bois est dix fois plus faible en travers des fibres.','Le vent aussi, ça se calcule.','Seuls les panneaux pleins contreventent.','Ce qui pousse en haut tire en bas.','Un assemblage casse à son maillon le plus faible.'],X:XC,W:WHYC,piece:'mur',
+    endOutcome:G=>{const i=G.steps.length-1,t=G.st[i];return{kind:t.ok?'best':'small'}},
+    endMsg:(o,N,sc)=>o.kind==='best'?[['marc',`Parfait, ${N}. ${sc.npt} pointes par équerre, le contreventement passe, les montants ne flambent pas. Le mur est justifié de A à Z.`],['lina','Mes parents ont passé la tempête de février sans une fissure. Mon père veut t’inviter à dîner !']]:[['marc',`Attention, ${N} : avec moins de ${sc.npt} pointes, l’équerre d’ancrage s’arrache et le panneau bascule. C’est le détail qui fait tomber les maisons.`],['lina','Le plus petit calcul était le plus important…']],
+    chaps:(sc,N)=>[
+      {t:'Le mur du séjour',k:['pum','Nd'],intro:[['lina','Le constructeur a laissé les plans : murs ossature bois, montants '+sc.bm+' × '+sc.hm+' en C24 tous les 60 cm, OSB 12 mm d’un côté. Mais aucune note de calcul.'],{choice:[['« Pas de note de calcul ?! »',[['marc','Eh oui. Tu vas l’écrire. Et tu vas voir, le mur a trois façons de lâcher.']]],['« On fait confiance aux plans ? »',[['marc','Règle d’or n°1, '+N+'. On ne promet rien sans calcul. Même pour la famille de Lina.'],['lina','Surtout pour la famille de Lina !']]]]},['marc','D’abord, ce que porte un montant : le plancher de l’étage et la toiture, par mètre de mur.']],rule:0},
+      {t:'Le montant va-t-il flamber ?',k:['i','lam','lamrel','kc','sigc','fc0d','tc'],intro:[['marc',`Un montant de ${n(sc.H)} m, c’est long et fin. Avant de s’écraser, il risque de flamber, de se courber sur le côté. On calcule son élancement.`]],rule:1},
+      {t:'La lisse s’écrase-t-elle ?',k:['Aef','sig90','fc90d','kc90','t90'],intro:[['lina','La lisse basse, elle porte tout le mur ?'],['marc','Elle reçoit chaque montant sur une toute petite surface, et en travers des fibres. Le bois n’aime pas ça du tout.']],rule:2},
+      {t:'Coup de vent sur Vendôme',k:['Fwk','FvEd'],intro:[['lina','Chez mes parents, quand le vent souffle, on l’entend siffler sous les portes.'],['marc',`L’étude au vent donne une pression nette de ${n(sc.w)} kN/m² sur ${n(sc.A)} m² de façade qui remontent au mur. On en tire l’effort horizontal.`]],rule:3},
+      {t:'Les voiles travaillants',k:['npl','ci','FfRd','Fivrd','Fvrd','tcv','bilan'],intro:[['marc','Le panneau OSB cloué sur le cadre l’empêche de se déformer en losange : c’est un voile travaillant. On le vérifie avec la méthode A de l’Eurocode 5.'],['lina','Et les fenêtres ?'],['marc','Un panneau percé ne compte pas. La méthode A est prudente.']],rule:4},
+      {t:'Le mur veut basculer',k:['FvEdi','Ft'],intro:[['marc','Pousse une boîte par le haut : elle bascule. Un panneau de contreventement, pareil. Son montant d’about est arraché vers le haut.']],rule:5},
+      {t:'L’équerre d’ancrage',k:['fh','My','FvA','FvB','FvRk','FvRd','npt'],intro:[['marc','Dernière étape : l’assemblage. Une équerre métallique de 2 mm relie le montant d’about à la dalle, avec des pointes annelées Ø 4 × 50. Combien de pointes ?'],['lina','C’est juste quelques pointes…'],['marc','C’est ce que disait le constructeur. Calcule.']],rule:6}
+    ]},
   A:{titre:'La chambre des jumeaux',lieu:'Blois (41)',call:'« On transforme le grenier en chambre pour les jumeaux… et ils sautent partout ! Le plancher va tenir ? »',client:'sophie',make:makeA,X:XA,W:WHYA,price:650,nPieces:sc=>Math.ceil(5/sc.e)+1,piece:'solive',
     chaps:(sc,N)=>[
       {t:'La longère',k:['Gsum','pp'],intro:[['sophie',`Bonjour ! Alors voilà : on aménage le grenier de notre longère en chambre pour les jumeaux. Parquet, OSB, isolant, plafond en plaque de plâtre. Ils ont 8 ans et ils sautent sur tout ce qui bouge.`],{choice:[['« Ça va tenir, promis ! »',[['marc','Règle d’or n°1, '+N+' : on ne promet jamais avant d’avoir calculé. Jamais.'],['sophie','Ah. Vous me rassurez à moitié, là.']]],['« Je calcule et je vous dis. »',[['marc','Voilà. Ça, c’est une réponse de chef d’études.'],['sophie','Parfait, je vous laisse travailler !']]],['« Ils sautent haut comment ? »',[['sophie','Assez pour décrocher le lustre de la cuisine…'],['marc','La norme compte 150 daN/m² en habitation, madame. Elle a déjà prévu les jumeaux.']]]]},['marc',`On commence par peser ce plancher couche par couche, comme en cours : masse volumique × épaisseur, et g = 10.`]],rule:0},
@@ -509,7 +627,7 @@ function sceneB(built,end){
 }
 function flakes(nb,seed,x0=0,w=800){let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;return Array.from({length:nb},()=>`<circle class="flake" cx="${(x0+rnd()*w).toFixed(0)}" cy="${(rnd()*-60).toFixed(0)}" r="${(2+rnd()*3).toFixed(1)}" fill="#fff" style="animation-duration:${(4+rnd()*5).toFixed(1)}s;animation-delay:-${(rnd()*8).toFixed(1)}s"/>`).join('')}
 const svgw=(body,fit)=>`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid ${fit||'slice'}" role="img">${body}</svg>`;
-const scene=(mid,b,e,fit)=>svgw(mid==='A'?sceneA(b,e):sceneB(b,e),fit);
+const scene=(mid,b,e,fit)=>svgw(mid==='A'?sceneA(b,e):mid==='B'?sceneB(b,e):sceneC(b,e),fit);
 
 /* ---------- scènes d’introduction ---------- */
 function sceneTV(){
@@ -534,7 +652,7 @@ function sceneAtelier(){
 }
 function scenePhone(){
   return`<rect width="800" height="450" fill="#e9dcc3"/><rect y="360" width="800" height="90" fill="#9c8467"/><rect x="70" y="300" width="660" height="20" fill="#7a5a3a"/>
-  <g class="ring"><rect x="330" y="80" width="140" height="240" rx="20" fill="#15140f"/><rect x="342" y="100" width="116" height="190" rx="8" fill="#2f9be0"/><circle cx="400" cy="160" r="26" fill="#fff"/><path d="M388 152q4 18 22 22l5-6-8-5-4 3q-6-3-8-8l3-4-5-8z" fill="#2f9be0"/><text x="400" y="222" text-anchor="middle" style="fill:#fff;font-weight:700">2 appels</text><text x="400" y="244" text-anchor="middle" style="fill:#fff">entrants</text></g>
+  <g class="ring"><rect x="330" y="80" width="140" height="240" rx="20" fill="#15140f"/><rect x="342" y="100" width="116" height="190" rx="8" fill="#2f9be0"/><circle cx="400" cy="160" r="26" fill="#fff"/><path d="M388 152q4 18 22 22l5-6-8-5-4 3q-6-3-8-8l3-4-5-8z" fill="#2f9be0"/><text x="400" y="222" text-anchor="middle" style="fill:#fff;font-weight:700">3 appels</text><text x="400" y="244" text-anchor="middle" style="fill:#fff">entrants</text></g>
   <path d="M300 130q-20 40 0 80M278 110q-34 60 0 120M500 130q20 40 0 80M522 110q34 60 0 120" stroke="#15140f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
 }
 
@@ -546,7 +664,7 @@ const INTRO=[
   {sc:sceneTV,lines:[['nar','Mardi, 20 h 04. Quelque part en montagne, la toiture d’un gymnase vient de céder sous 60 cm de neige.'],['nar','Personne à l’intérieur. Cette fois.'],['nar','Le lendemain, 7 h 12. Ton téléphone vibre. C’est Marc, ton chef d’atelier.']]},
   {sc:sceneAtelier,lines:[['marc','Salut ! T’as vu le JT ? Ce matin, deux clients m’ont appelé, complètement paniqués. Et notre chef d’études s’est cassé la jambe au ski.'],['marc','Devine qui le remplace.'],{choice:[['« Moi ?! »',[['marc','Toi. T’as le BTS en route, t’as les Eurocodes, t’as un café. Tout ce qu’il faut.']]],['« Lina ? »',[['lina','Je suis en première année, j’ai même pas fini mon premier tenon !'],['marc','Donc… toi.']]],['« Je peux finir mon croissant ? »',[['marc','Finis-le en calculant. Les clients attendent.']]]]},['marc','Va chercher ton casque. Et fais-toi un badge, le patron adore les badges.']]},
   {badge:true},
-  {sc:scenePhone,lines:[['marc','Ça sonne. Deux appels en même temps. Tu prends lequel ?']],calls:true}
+  {sc:scenePhone,lines:[['marc','Ça sonne. Deux appels en même temps… et Lina qui agite son téléphone. Tu commences par lequel ?']],calls:true}
 ];
 function lineView(item,key){
   if(item.choice)return`<div class="dlg rise">${avatar('moi')}<div><div class="who">${esc(GS.name||'Toi')}<small>à toi de répondre</small></div><div class="choices">${item.choice.map((c,j)=>`<button class="ch" data-ch="${j}">${c[0]}</button>`).join('')}</div></div></div>`;
@@ -558,7 +676,7 @@ function vIntro(){
   const P=INTRO[GS.ip];
   if(P.badge){CAST.moi.helm=GS.helm;return`<div class="wrap introw"><div class="badgecard rise"><div class="bhead">CHARPENTES DU VAL DE LOIRE · BLOIS</div><div class="bbody"><div class="bav">${avatar('moi')}</div><div><label for="pname">Ton prénom</label><input id="pname" maxlength="20" autocomplete="given-name" value="${esc(GS.name)}" placeholder="Camille"><p class="brole">Chef d’études <small>(par intérim)</small></p><span class="gl">Couleur du casque</span><div class="swatch" role="group" aria-label="Couleur du casque">${HELMS.map(h=>`<button class="sw${h===GS.helm?' on':''}" data-helm="${h}" style="background:${h}" aria-label="Casque ${h}" aria-pressed="${h===GS.helm}"></button>`).join('')}</div></div></div></div><div class="tools center"><button class="pri bigb" id="badgeok">Valider mon badge</button></div></div>`}
   const dq=GS.introDq||(GS.introDq=P.lines.slice()),item=dq[0];
-  const calls=P.calls?`<div class="calls">${Object.entries(MISSIONS).map(([k,m])=>`<div class="call rise">${avatar(m.client)}<div><b>${CAST[m.client].n}</b><small>${m.lieu} · « ${m.titre} »</small><p>${m.call}</p><button class="pri" data-m="${k}">Décrocher</button></div></div>`).join('')}</div>`:'';
+  const calls=P.calls?`<div class="calls">${['A','B','C'].map(k=>[k,MISSIONS[k]]).map(([k,m])=>`<div class="call rise">${avatar(m.client)}<div><b>${CAST[m.client].n}</b><small>${m.lieu} · « ${m.titre} »</small><p>${m.call}</p><button class="pri" data-m="${k}">Décrocher</button></div></div>`).join('')}</div>`:'';
   return`<div class="wrap introw"><div class="scene iscene">${svgw(P.sc())}</div>${P.calls?lineView(['marc',P.lines[0][1]],'none').replace(/<div class="nav">.*?<\/div>/,'')+calls:lineView(item,'inext')}${P.calls?'':'<div class="tools center"><button class="sm" id="skipintro2">Passer l’intro</button></div>'}</div>`;
 }
 function hud(){
@@ -566,7 +684,10 @@ function hud(){
   return`<div class="hud"><div class="wrap"><span class="t">${MISSIONS[GS.mid].titre}</span><ol class="chips" aria-label="Chapitres">${GS.chaps.map((_,i)=>`<li class="${i<GS.built?'done':i===c?'on':''}"></li>`).join('')}</ol><span class="stats"><span><b>${totalStars()}</b> / ${GS.steps.length*3} étoiles</span><span>Indices : <b>${GS.tokens}</b></span><span>Règles d’or : <b>${GS.rules.length}</b></span></span></div></div>`;
 }
 function dossier(){
-  const sc=GS.sc,m=sc.m,P=isP(sc);
+  const sc=GS.sc;
+  if(sc.type==='mob'){const rows=[['Lieu','Vendôme (41), extension R+1'],['Mur','5 panneaux de 1,25 m, hauteur '+n(sc.H)+' m'],['Ouvertures',sc.open+' panneau'+(sc.open>1?'x':'')+' avec fenêtre'],['Montants',`${sc.bm} × ${sc.hm} mm, C24, entraxe 60 cm`],['Lisses',`${sc.bm} × ${sc.hm} mm sur dalle béton`],['Charges sur le mur','g = '+n(sc.g)+' kN/m ; q = '+n(sc.q)+' kN/m'],['C24','f<sub>c,0,k</sub> 21 ; f<sub>c,90,k</sub> 2,5 MPa ; E<sub>0,05</sub> 7 400 MPa ; ρ<sub>k</sub> 350 kg/m³'],['Voile','OSB3 12 mm, pointes Ø 2,5 × 55 tous les '+sc.s+' mm en rive'],['F<sub>f,Rk</sub> d’une pointe (Johansen, fourni)',n(sc.FfRk,3)+' kN'],['Vent (étude EC1-4)','w = '+n(sc.w)+' kN/m², A = '+n(sc.A)+' m²'],['Équerre','acier 2 mm, pointes annelées Ø 4 × 50, f<sub>u</sub> 600 MPa'],['γ<sub>M</sub>','1,3 (bois et assemblages)']];
+    return`<details class="dos card" open><summary>Dossier du projet</summary><ul class="dl">${rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')}</ul><p class="note">Valeurs indicatives d’exercice. Vent : action instantanée, k<sub>mod</sub> = 1,1.</p></details>`}
+  const m=sc.m,P=isP(sc);
   const rows=P?[['Lieu',`${sc.P.lieu}, région ${sc.P.zone}, ${sc.P.alt} m`],['Toiture',`deux versants, pente ${sc.al}°, comble aménagé`],['Panne','intermédiaire, posée d’aplomb'],['Portée L',n(sc.L)+' m'],['Entraxe des pannes (en plan)',n(sc.e)+' m'],['Section',`${sc.b} × ${sc.h} mm`],['Bois',`${m.n} lamellé-collé`],['γ du bois','5 kN/m³'],['f<sub>m,k</sub> / f<sub>v,k</sub>',`${m.fm} / ${n(m.fv)} MPa`],['γ<sub>M</sub>',n(m.gM)],['E<sub>0,mean</sub>',n(m.E,0)+' MPa']]
     :[['Lieu','Blois (41), longère en rénovation'],['Pièce','grenier aménagé en chambre (habitation)'],['Portée L (entre appuis)',n(sc.L)+' m'],['Entraxe e',n(sc.e)+' m'],['Section',`${sc.b} × ${sc.h} mm`],['Bois',`${sc.cl} massif, ${sc.rho} kg/m³`],['Exploitation Q','150 daN/m² = 1,5 kN/m²'],['f<sub>m,k</sub> / f<sub>v,k</sub>',`${m.fm} / ${n(m.fv)} MPa`],['E<sub>0,mean</sub> / E<sub>0,05</sub>',`${n(m.E,0)} / ${n(sc.E005,0)} MPa`],['γ<sub>M</sub>','1,3 (bois massif)'],['ψ<sub>2</sub> (habitation)','0,3']];
   const comp=P?sc.comp.map(c=>`<li class="sub"><span>${c[0]}</span><span>${n(c[1])} kN/m²</span></li>`).join(''):sc.compA.map(c=>`<li class="sub"><span>${c.n}</span><span>${c.d}</span></li>`).join('');
@@ -604,12 +725,13 @@ function vEnd(){
     small:[['marc',`Stop ! J’ai relu ta note avant d’appeler la scierie : ${o.lbl} ne passe pas (${o.fails}). La bonne section : ${o.bestLbl}.`],['lina','Heureusement que Marc relit tout…'],['marc','On se fait toujours relire. Recommence, tu vas l’avoir.']],
     giveup:[['marc',`Tu as abandonné trop vite : ${o.bestLbl} passe toutes les vérifications.`]],
     none:[['marc','Bien vu : aucune section du catalogue ne passe. On va réduire l’entraxe ou changer de classe de bois.']]}[o.kind];
+  const msg2=M.endMsg?M.endMsg(o,N,GS.sc):msg;
   return`<div class="wrap end"><h1>${o.kind==='best'||o.kind==='none'?'Mission réussie':o.kind==='big'?'Mission réussie… mais trop chère':'Mission à reprendre'}</h1>
-  <div class="endgrid"><div><div class="scene">${scene(GS.mid,99,o.kind==='none'?'best':o.kind)}</div>${msg.map(([w,t])=>`<div class="dlg">${avatar(w)}<div><div class="who">${CAST[w].n}<small>${CAST[w].r}</small></div><p>${t}</p></div></div>`).join('')}</div>
+  <div class="endgrid"><div><div class="scene">${scene(GS.mid,99,o.kind==='none'?'best':o.kind)}</div>${msg2.map(([w,t])=>`<div class="dlg">${avatar(w)}<div><div class="who">${CAST[w].n}<small>${CAST[w].r}</small></div><p>${t}</p></div></div>`).join('')}</div>
   <div class="panel"><div class="card"><div class="big">${tot} / ${max}</div><p>étoiles gagnées sur ${GS.steps.length} questions</p>
-  <div class="badges"><span class="badge${noHint?'':' off'}">Sans indice</span><span class="badge${first>=.8?'':' off'}">Premier jet</span><span class="badge${o.kind==='best'||o.kind==='none'?'':' off'}">Juste section</span><span class="badge${tot>=max*.9?'':' off'}">Chef d’études</span></div>
-  <div class="tools"><button class="pri" data-m="${GS.mid}">Rejouer avec d’autres valeurs</button><button class="sm" data-m="${GS.mid==='A'?'B':'A'}">Mission ${GS.mid==='A'?'chalet':'chambre'}</button><button class="sm" id="home">Accueil</button></div></div>
-  <div class="card"><h3>Les règles d’or de Marc</h3><ol class="rules">${RULES.map((r,i)=>`<li class="${GS.rules.includes(i)?'':'off'}">${GS.rules.includes(i)?r:'… pas encore débloquée'}</li>`).join('')}</ol></div>${carnet()}</div></div></div>`;
+  <div class="badges"><span class="badge${noHint?'':' off'}">Sans indice</span><span class="badge${first>=.8?'':' off'}">Premier jet</span><span class="badge${o.kind==='best'||o.kind==='none'?'':' off'}">${M.piece==='mur'?'Ancrage solide':'Juste section'}</span><span class="badge${tot>=max*.9?'':' off'}">Chef d’études</span></div>
+  <div class="tools"><button class="pri" data-m="${GS.mid}">Rejouer avec d’autres valeurs</button>${Object.keys(MISSIONS).filter(k=>k!==GS.mid).map(k=>`<button class="sm" data-m="${k}">${MISSIONS[k].titre}</button>`).join('')}<button class="sm" id="home">Accueil</button></div></div>
+  <div class="card"><h3>Les règles d’or de Marc</h3><ol class="rules">${(M.rules||RULES).map((r,i)=>`<li class="${GS.rules.includes(i)?'':'off'}">${GS.rules.includes(i)?r:'… pas encore débloquée'}</li>`).join('')}</ol></div>${carnet()}</div></div></div>`;
 }
 function render(){
   const app=document.getElementById('app');
@@ -633,9 +755,9 @@ function decideEnd(j){
 function nextStep(){
   const i=GS.qi,q=GS.steps[i];GS.toast=null;
   const ru=GS.chaps[q.ci].rule;
-  if(i===GS.steps.length-1){if(!GS.rules.includes(ru))GS.rules.push(ru);GS.built=GS.chaps.length;GS.phase='end';render();window.scrollTo({top:0});return}
+  if(i===GS.steps.length-1){if(!GS.rules.includes(ru))GS.rules.push(ru);if(!GS.outcome&&MISSIONS[GS.mid].endOutcome)GS.outcome=MISSIONS[GS.mid].endOutcome(GS);GS.built=GS.chaps.length;GS.phase='end';render();window.scrollTo({top:0});return}
   const nq=GS.steps[i+1];
-  if(nq.ci!==q.ci){GS.built=q.ci+1;if(!GS.rules.includes(ru)){GS.rules.push(ru);GS.toast={i:ru,t:RULES[ru]}}GS.dq=GS.chaps[nq.ci].intro.slice();GS.chapNext=nq.ci}
+  if(nq.ci!==q.ci){GS.built=q.ci+1;if(!GS.rules.includes(ru)){GS.rules.push(ru);GS.toast={i:ru,t:(MISSIONS[GS.mid].rules||RULES)[ru]}}GS.dq=GS.chaps[nq.ci].intro.slice();GS.chapNext=nq.ci}
   GS.qi=i+1;render();
 }
 document.addEventListener('click',e=>{
